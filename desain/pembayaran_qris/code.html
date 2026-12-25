@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran QRIS — Wedi Awu SIM</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-ocean-blue': '#0284C7',
+        'coastal-teal': '#0D9488',
+        'emerald-green': '#10B981',
+        'warm-amber': '#F59E0B',
+        'coral-red': '#EF4444',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#001D31',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#94A3B8',
+        'outline-variant': '#E2E8F0',
+        'success': '#006C49',
+        'on-success': '#FFFFFF',
+        'success-container': '#BEFFDB',
+        'on-success-container': '#002113',
+        'warning': '#855300',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#2A1700',
+        'error': '#B91A24',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto relative flex flex-col justify-end bg-background overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Background POS Screen Preview (Dimmed) -->
+    <div aria-hidden="true" class="absolute inset-0 flex flex-col justify-between p-page-margin pointer-events-none select-none">
+      <div class="flex items-center justify-between py-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary-container"></div>
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-title-lg text-on-surface">Loket Tiket</span>
+            <span class="font-label text-label-md text-on-surface-variant">Sabtu, Akhir Pekan</span>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Online</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-gutter-md my-auto opacity-60">
+        <div class="h-36 rounded-lg bg-primary-container border border-deep-ocean-blue"></div>
+        <div class="h-36 rounded-lg bg-surface border border-outline-variant"></div>
+        <div class="h-36 rounded-lg bg-primary-container border border-deep-ocean-blue"></div>
+        <div class="h-36 rounded-lg bg-surface border border-outline-variant"></div>
+      </div>
+
+      <div class="h-16 rounded-lg bg-surface border border-outline-variant"></div>
+    </div>
+
+    <!-- Dimmed Dark Backdrop -->
+    <div aria-hidden="true" class="absolute inset-0 bg-on-background/60 z-10"></div>
+
+    <!-- Bottom Sheet Modal -->
+    <section role="dialog" aria-modal="true" aria-labelledby="modal-title" class="relative z-20 w-full bg-surface text-on-surface rounded-t-3xl shadow-xl px-page-margin pt-gutter-md pb-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1.5 rounded-full bg-surface-container-high mx-auto" aria-hidden="true"></div>
+
+      <!-- 1. Header -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <h1 id="modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+          Pembayaran QRIS
+        </h1>
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tutup pembayaran QRIS" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- 2. Amount Display -->
+      <div class="flex flex-col items-center text-center gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total yang harus dibayar</span>
+        <span data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface font-bold tabular-nums">Rp 35.000</span>
+      </div>
+
+      <!-- 3. QR Code Card -->
+      <div class="mx-auto w-full max-w-xs bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col items-center gap-gutter-md">
+        <!-- QRIS Logo Header -->
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-DEFAULT bg-surface-container border border-outline-variant">
+          <span class="material-symbols-outlined text-title-md text-on-surface" aria-hidden="true">qr_code_2</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tracking-wider">QRIS</span>
+        </div>
+
+        <!-- Crisp Scannable QR Code Graphic -->
+        <div class="p-gutter-sm bg-surface rounded-md border border-outline-variant text-on-surface">
+          <svg width="176" height="176" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kode QRIS Pantai Wedi Awu - Malang" shape-rendering="crispEdges">
+            <rect width="29" height="29" fill="white"></rect>
+            <!-- Top-left finder -->
+            <path fill="currentColor" d="M1 1h7v7H1V1zm1 1v5h5V2H2zm1 1h3v3H3V3z"></path>
+            <!-- Top-right finder -->
+            <path fill="currentColor" d="M21 1h7v7h-7V1zm1 1v5h5V2h-5zm1 1h3v3h-3V3z"></path>
+            <!-- Bottom-left finder -->
+            <path fill="currentColor" d="M1 21h7v7H1v-7zm1 1v5h5v-5H2zm1 1h3v3H3v-3z"></path>
+            <!-- Timing & data modules -->
+            <path fill="currentColor" d="
+              M9 1h2v1H9V1zm4 0h1v2h-1V1zm3 0h2v1h-2V1zm-6 2h1v1h-1V3zm2 0h1v2h-1V3zm3 0h1v1h-1V3zm2 0h2v1h-2V3z
+              M9 5h1v2H9V5zm3 0h2v1h-2V5zm4 0h1v2h-1V5zm2 0h2v1h-2V5z
+              M1 9h1v1H1V9zm2 0h2v1H3V9zm4 0h1v2H7V9zm2 0h2v1H9V9zm4 0h1v1h-1V9zm3 0h2v1h-2V9zm4 0h1v1h-1V9zm3 0h2v1h-2V9zm4 0h1v2h-1V9z
+              M1 11h2v2H1v-2zm4 0h1v1H5v-1zm3 0h2v2H8v-2zm4 0h1v2h-1v-2zm3 0h2v1h-2v-1zm4 0h1v2h-1v-2zm3 0h2v2h-2v-2zm4 0h1v1h-1v-1z
+              M2 14h2v1H2v-1zm4 0h1v2H6v-2zm3 0h1v1H9v-1zm3 0h3v1h-3v-1zm5 0h2v2h-2v-2zm4 0h1v1h-1v-1zm3 0h2v1h-2v-1z
+              M1 16h1v2H1v-2zm3 0h1v1H4v-1zm3 0h2v1H7v-1zm4 0h2v2h-2v-2zm4 0h1v2h-1v-2zm3 0h1v1h-1v-1zm3 0h2v2h-2v-2zm4 0h2v1h-2v-1z
+              M2 19h2v1H2v-1zm4 0h2v1H6v-1zm3 0h1v1H9v-1zm3 0h1v1h-1v-1zm3 0h2v1h-2v-1zm4 0h1v1h-1v-1zm3 0h2v1h-2v-1zm4 0h2v1h-2v-1z
+              M9 21h1v2H9v-2zm2 0h2v1h-2v-1zm4 0h1v2h-1v-2zm3 0h2v1h-2v-1zm4 0h1v2h-1v-2zm3 0h2v1h-2v-1z
+              M11 23h1v2h-1v-2zm3 0h2v2h-2v-2zm4 0h1v1h-1v-1zm3 0h3v2h-3v-2zm5 0h2v2h-2v-2z
+              M9 26h2v2H9v-2zm4 0h1v2h-1v-2zm3 0h2v1h-2v-1zm4 0h1v2h-1v-2zm3 0h2v2h-2v-2zm4 0h1v1h-1v-1z
+            "></path>
+          </svg>
+        </div>
+
+        <!-- Merchant Name -->
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface text-center">Pantai Wedi Awu - Malang</span>
+      </div>
+
+      <!-- 4. Status Indicator -->
+      <div class="flex justify-center">
+        <!-- COMPONENT: badge-warning -->
+        <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-warning-container text-on-warning-container">
+          <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">schedule</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Menunggu pembayaran pengunjung...</span>
+        </span>
+      </div>
+
+      <!-- 5. Footer Actions -->
+      <footer class="flex flex-col gap-gutter-sm pt-gutter-xs">
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 min-h-12 w-full px-5 py-3 rounded-md bg-success text-on-success font-label hover:bg-on-success-container active:scale-[0.98] transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Konfirmasi Sudah Dibayar</span>
+        </button>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center min-h-11 w-full px-5 py-2.5 rounded-md bg-surface text-on-surface border border-outline-variant font-label hover:bg-surface-container active:scale-[0.98] transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Ganti ke Tunai / Transfer Bank</span>
+        </button>
+      </footer>
+    </section>
+
+  </div>
+
+
+
+</body></html>

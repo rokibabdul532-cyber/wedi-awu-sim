@@ -1,0 +1,898 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan QRIS Pembayaran — Wedi Awu SIM</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-ocean-blue': '#0284C7',
+        'coastal-teal': '#0D9488',
+        'emerald-green': '#10B981',
+        'warm-amber': '#F59E0B',
+        'coral-red': '#EF4444',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#001D31',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#94A3B8',
+        'outline-variant': '#E2E8F0',
+        'success': '#006C49',
+        'on-success': '#FFFFFF',
+        'success-container': '#BEFFDB',
+        'on-success-container': '#002113',
+        'warning': '#855300',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#2A1700',
+        'error': '#B91A24',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar (Same Shell as PemasukanDesa.html) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface border-r border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-md px-gutter-sm py-gutter-xs">
+          <div class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">waves</span>
+          </div>
+          <div class="min-w-0">
+            <span data-design-text-token="title-md" class="block font-headline text-title-md text-on-surface leading-tight">Wedi Awu SIM</span>
+            <span data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface-variant">Manajemen Pantai</span>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav aria-label="Navigasi Utama" class="flex flex-col gap-gutter-xs">
+          <a href="#ringkasan" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Ringkasan</span>
+          </a>
+          <a href="#loket" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">confirmation_number</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Loket Tiket</span>
+          </a>
+          <a href="#sewa" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">surfing</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sewa Perlengkapan</span>
+          </a>
+          <a href="#pades" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Pemasukan Desa</span>
+          </a>
+          <a href="#keuangan" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Laporan Keuangan</span>
+          </a>
+          <a href="#pengunjung" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Laporan Pengunjung</span>
+          </a>
+          <a href="#pengaturan" aria-current="page" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md bg-primary-container text-on-primary-container border border-deep-ocean-blue transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg text-deep-ocean-blue" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">qr_code_2</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">QRIS &amp; Rekening</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-gutter-md rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+            <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Online</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Tersinkron</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Pokdarwis Wedi Awu</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Admin Pengelola Wisata</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-section flex flex-col gap-gutter-xl max-w-6xl">
+
+      <!-- 1. Header -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Pengaturan Pembayaran (QRIS &amp; Rekening Bank)</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Kelola kode QRIS dan rekening transfer bank resmi wisata Pantai Wedi Awu yang tampil di seluruh loket tiket dan kasir sewa.
+          </p>
+        </div>
+
+        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Aktif di 4 Loket</span>
+        </span>
+      </header>
+
+      <!-- Success Toast / Inline Confirmation (hidden by default) -->
+      <div id="qris-save-banner" role="status" hidden class="rounded-lg bg-success-container text-on-success-container border border-emerald-green px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-headline-md text-success" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md">QRIS wisata pantai berhasil diperbarui dan langsung aktif di seluruh perangkat kasir.</span>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;qris-save-banner&#39;).hidden = true" aria-label="Tutup notifikasi" class="min-h-9 px-2.5 py-1 rounded-md text-on-success-container hover:bg-surface/40 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- 2. Two-Column Layout -->
+      <div class="grid grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left Column: Form Unggah & Detail QRIS -->
+        <section aria-label="Formulir Pengaturan QRIS" class="col-span-7 bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-xl">
+          <div class="flex items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-coastal-teal text-headline-md" aria-hidden="true">qr_code_2</span>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Unggah &amp; Ganti QRIS Wisata Pantai</h2>
+            </div>
+          </div>
+
+          <!-- Upload Dropzone -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Gambar Kode QRIS Baru</span>
+            <label for="qris-file-input" class="rounded-lg border-2 border-dashed border-outline bg-surface-container-low hover:border-deep-ocean-blue hover:bg-primary-container/30 transition-colors duration-state-change p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-sm cursor-pointer">
+              <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">upload_file</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span id="qris-file-name" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Klik untuk unggah gambar QRIS wisata</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Format PNG, JPG, atau SVG · Maksimal 2 MB · Pastikan kode QR jelas</span>
+              </div>
+              <input id="qris-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr-only" onchange="handleQrisUpload(event)">
+            </label>
+          </div>
+
+          <!-- Merchant Info Inputs -->
+          <div class="grid grid-cols-1 gap-gutter-lg">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama Merchant Wisata (Tampil di Layar Kasir)</span>
+              <input id="qris-merchant-input" type="text" value="Pantai Wedi Awu — Pokdarwis Malang" oninput="syncPreview()" class="min-h-11 rounded-md bg-surface text-on-surface border border-outline-variant px-3.5 py-2 font-body text-body-md focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">NMID (National Merchant ID)</span>
+                <input id="qris-nmid-input" type="text" value="ID1026048912345" oninput="syncPreview()" class="min-h-11 rounded-md bg-surface text-on-surface border border-outline-variant px-3.5 py-2 font-body text-body-md tabular-nums focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Bank / Penyelenggara QRIS</span>
+                <select id="qris-bank-select" onchange="syncPreview()" class="min-h-11 rounded-md bg-surface text-on-surface border border-outline-variant px-3.5 py-2 font-body text-body-md focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <option selected>Bank Jatim · QRIS Statis</option>
+                  <option>BRI · QRIS Merchant</option>
+                  <option>BCA · QRIS Statis</option>
+                  <option>Mandiri · Livin&#39; Merchant</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Active Toggle Row -->
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-primary-container/50 border border-outline-variant cursor-pointer">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Aktifkan untuk semua loket &amp; kasir sewa</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pembayaran QRIS pengunjung akan langsung menggunakan kode ini</span>
+              </div>
+              <input type="checkbox" checked class="w-5 h-5 rounded text-primary border-outline focus:ring-primary">
+            </label>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center justify-end gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <button type="button" onclick="resetQris()" class="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-md bg-surface text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">restart_alt</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset ke Bawaan</span>
+            </button>
+
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="saveQris()" class="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-md bg-primary text-on-primary hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Simpan &amp; Terapkan QRIS</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Column: Pratinjau Langsung di Layar Kasir -->
+        <aside aria-label="Pratinjau QRIS di Layar Kasir" class="col-span-5 bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Pratinjau di Layar Kasir</h2>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Live Preview</span>
+            </span>
+          </div>
+
+          <!-- QRIS Preview Card -->
+          <div class="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+            <div class="flex items-center justify-between w-full">
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">QRIS</span>
+              <span id="preview-bank" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Bank Jatim · QRIS Statis</span>
+            </div>
+
+            <!-- QR Graphic Container -->
+            <div class="w-52 h-52 rounded-lg bg-surface border border-outline-variant p-gutter-md flex items-center justify-center shadow-sm">
+              <img id="preview-qr-img" src alt="Pratinjau QRIS Wisata Pantai Wedi Awu" hidden class="w-full h-full object-contain rounded-DEFAULT">
+              <svg id="preview-qr-svg" viewBox="0 0 120 120" class="w-full h-full text-on-surface" role="img" aria-label="Kode QRIS Resmi Pantai Wedi Awu">
+                <rect width="120" height="120" fill="none"></rect>
+                <!-- Finder Top-Left -->
+                <rect x="8" y="8" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="5"></rect>
+                <rect x="17" y="17" width="14" height="14" rx="2" fill="currentColor"></rect>
+                <!-- Finder Top-Right -->
+                <rect x="80" y="8" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="5"></rect>
+                <rect x="89" y="17" width="14" height="14" rx="2" fill="currentColor"></rect>
+                <!-- Finder Bottom-Left -->
+                <rect x="8" y="80" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="5"></rect>
+                <rect x="17" y="89" width="14" height="14" rx="2" fill="currentColor"></rect>
+                <!-- Data Modules -->
+                <rect x="48" y="10" width="8" height="8" fill="currentColor"></rect>
+                <rect x="62" y="10" width="8" height="8" fill="currentColor"></rect>
+                <rect x="48" y="24" width="8" height="8" fill="currentColor"></rect>
+                <rect x="56" y="34" width="10" height="8" fill="currentColor"></rect>
+                <rect x="10" y="48" width="8" height="8" fill="currentColor"></rect>
+                <rect x="24" y="48" width="12" height="8" fill="currentColor"></rect>
+                <rect x="44" y="48" width="14" height="14" fill="currentColor"></rect>
+                <rect x="64" y="48" width="8" height="8" fill="currentColor"></rect>
+                <rect x="80" y="48" width="10" height="8" fill="currentColor"></rect>
+                <rect x="98" y="48" width="12" height="8" fill="currentColor"></rect>
+                <rect x="10" y="64" width="14" height="8" fill="currentColor"></rect>
+                <rect x="30" y="64" width="8" height="8" fill="currentColor"></rect>
+                <rect x="62" y="64" width="12" height="12" fill="currentColor"></rect>
+                <rect x="84" y="64" width="8" height="10" fill="currentColor"></rect>
+                <rect x="100" y="64" width="10" height="8" fill="currentColor"></rect>
+                <rect x="48" y="82" width="10" height="8" fill="currentColor"></rect>
+                <rect x="64" y="82" width="8" height="12" fill="currentColor"></rect>
+                <rect x="80" y="82" width="12" height="10" fill="currentColor"></rect>
+                <rect x="100" y="82" width="10" height="10" fill="currentColor"></rect>
+                <rect x="48" y="98" width="12" height="12" fill="currentColor"></rect>
+                <rect x="68" y="100" width="10" height="10" fill="currentColor"></rect>
+                <rect x="86" y="98" width="8" height="12" fill="currentColor"></rect>
+                <rect x="100" y="100" width="10" height="10" fill="currentColor"></rect>
+              </svg>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <span id="preview-merchant" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Pantai Wedi Awu — Pokdarwis Malang</span>
+              <span id="preview-nmid" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">NMID: ID1026048912345</span>
+            </div>
+          </div>
+
+          <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-deep-ocean-blue text-title-lg shrink-0" aria-hidden="true">info</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">
+              Setelah disimpan, seluruh loket tiket dan kasir sewa yang online akan otomatis menampilkan QRIS wisata pantai terbaru ini.
+            </span>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- 3. Pengaturan Rekening Transfer Bank -->
+      <section aria-label="Pengaturan Rekening Transfer Bank" class="grid grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left: Form Edit Rekening -->
+        <div class="col-span-7 bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">account_balance</span>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Edit Rekening Transfer Bank</h2>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">4 Rekening Tersimpan</span>
+            </span>
+          </div>
+
+          <!-- Pilih Rekening Bank yang Diedit -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pilih Bank yang Ingin Diedit</span>
+            <div role="tablist" aria-label="Pilih Rekening Bank" class="grid grid-cols-4 gap-gutter-xs">
+              <button type="button" role="tab" id="adm-bank-tab-bri" aria-selected="true" onclick="selectAdminBank(&#39;bri&#39;)" class="adm-bank-tab min-h-11 px-3 py-2 rounded-md bg-primary-container text-on-primary-container border border-deep-ocean-blue font-label text-label-md">Bank BRI</button>
+              <button type="button" role="tab" id="adm-bank-tab-bca" aria-selected="false" onclick="selectAdminBank(&#39;bca&#39;)" class="adm-bank-tab min-h-11 px-3 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue font-label text-label-md">Bank BCA</button>
+              <button type="button" role="tab" id="adm-bank-tab-mandiri" aria-selected="false" onclick="selectAdminBank(&#39;mandiri&#39;)" class="adm-bank-tab min-h-11 px-3 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue font-label text-label-md">Bank Mandiri</button>
+              <button type="button" role="tab" id="adm-bank-tab-jatim" aria-selected="false" onclick="selectAdminBank(&#39;jatim&#39;)" class="adm-bank-tab min-h-11 px-3 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue font-label text-label-md">Bank Jatim</button>
+            </div>
+          </div>
+
+          <!-- Form Detail Rekening -->
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama Bank</span>
+              <input id="adm-bank-name" type="text" value="Bank BRI" oninput="syncBankPreview()" class="min-h-11 rounded-md bg-surface text-on-surface border border-outline-variant px-3.5 py-2 font-body text-body-md focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Kode Bank</span>
+              <input id="adm-bank-code" type="text" value="002" oninput="syncBankPreview()" class="min-h-11 rounded-md bg-surface text-on-surface border border-outline-variant px-3.5 py-2 font-body text-body-md tabular-nums focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nomor Rekening</span>
+              <input id="adm-bank-rek" type="text" value="0051-0100-4829-534" oninput="syncBankPreview()" class="min-h-11 rounded-md bg-surface text-on-surface border border-outline-variant px-3.5 py-2 font-body text-body-md tabular-nums focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Atas Nama Pemilik Rekening</span>
+              <input id="adm-bank-holder" type="text" value="Pokdarwis Pantai Wedi Awu" oninput="syncBankPreview()" class="min-h-11 rounded-md bg-surface text-on-surface border border-outline-variant px-3.5 py-2 font-body text-body-md focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+          </div>
+
+          <label class="flex items-center justify-between gap-gutter-md p-gutter-md rounded-md bg-surface-container-low border border-outline-variant cursor-pointer">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Tampilkan rekening ini di layar Transfer Bank kasir</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Petugas dapat menyalin nomor rekening ini saat pengunjung memilih transfer</span>
+            </div>
+            <input id="adm-bank-active" type="checkbox" checked class="w-5 h-5 rounded text-primary border-outline focus:ring-primary">
+          </label>
+
+          <div id="bank-save-banner" hidden role="status" class="rounded-md bg-success-container text-on-success-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+            <span id="bank-save-text" data-design-text-token="label-md" class="font-label text-label-md">Rekening berhasil diperbarui.</span>
+          </div>
+
+          <div class="flex items-center justify-end gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <button type="button" onclick="saveAdminBank()" class="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-md bg-primary text-on-primary hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Simpan Rekening Bank</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Pratinjau Kartu Transfer di Kasir -->
+        <aside aria-label="Pratinjau Kartu Rekening di Kasir" class="col-span-5 bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Pratinjau Transfer Kasir</h2>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Live Preview</span>
+            </span>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <div class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance</span>
+                </div>
+                <div class="flex flex-col">
+                  <span id="prev-bank-name" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Bank BRI</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Rekening Resmi Wisata</span>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Kode: <span id="prev-bank-code">002</span></span>
+              </span>
+            </div>
+
+            <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Nomor Rekening</span>
+              <span id="prev-bank-rek" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface font-bold tabular-nums">0051-0100-4829-534</span>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Atas Nama</span>
+              <span id="prev-bank-holder" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Pokdarwis Pantai Wedi Awu</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 4. Keamanan Akun & Edit Sandi Admin -->
+      <section aria-label="Keamanan Akun dan Edit Sandi Admin" class="grid grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left: Form Edit Sandi -->
+        <div class="col-span-7 bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">lock_reset</span>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Edit Kata Sandi Admin</h2>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Akun Pengelola</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Kata Sandi Saat Ini</span>
+              <div class="relative flex items-center">
+                <input id="pwd-current" type="password" placeholder="Masukkan kata sandi saat ini" class="min-h-11 w-full rounded-md bg-surface text-on-surface border border-outline-variant pl-3.5 pr-11 py-2 font-body text-body-md focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <button type="button" onclick="togglePwdVis(&#39;pwd-current&#39;, this)" aria-label="Tampilkan kata sandi saat ini" class="absolute right-2 w-9 h-9 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Kata Sandi Baru</span>
+                <div class="relative flex items-center">
+                  <input id="pwd-new" type="password" placeholder="Minimal 8 karakter" class="min-h-11 w-full rounded-md bg-surface text-on-surface border border-outline-variant pl-3.5 pr-11 py-2 font-body text-body-md focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onclick="togglePwdVis(&#39;pwd-new&#39;, this)" aria-label="Tampilkan kata sandi baru" class="absolute right-2 w-9 h-9 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Konfirmasi Kata Sandi Baru</span>
+                <div class="relative flex items-center">
+                  <input id="pwd-confirm" type="password" placeholder="Ulangi kata sandi baru" class="min-h-11 w-full rounded-md bg-surface text-on-surface border border-outline-variant pl-3.5 pr-11 py-2 font-body text-body-md focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onclick="togglePwdVis(&#39;pwd-confirm&#39;, this)" aria-label="Tampilkan konfirmasi kata sandi" class="absolute right-2 w-9 h-9 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div id="pwd-feedback-banner" hidden role="status" class="rounded-md bg-success-container text-on-success-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span id="pwd-feedback-icon" class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+            <span id="pwd-feedback-text" data-design-text-token="label-md" class="font-label text-label-md">Kata sandi admin berhasil diperbarui.</span>
+          </div>
+
+          <div class="flex items-center justify-end gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <button type="button" onclick="saveAdminPassword()" class="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-md bg-primary text-on-primary hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">key</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Perbarui Kata Sandi</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Panduan Keamanan -->
+        <aside aria-label="Panduan Keamanan Sandi" class="col-span-5 bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <span class="material-symbols-outlined text-coastal-teal text-title-lg" aria-hidden="true">verified_user</span>
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Keamanan Akses Admin</h2>
+          </div>
+          <ul class="flex flex-col gap-gutter-sm text-on-surface-variant">
+            <li class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-success text-title-md shrink-0" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-success text-title-md shrink-0" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Jangan bagikan sandi Admin ke akun petugas loket atau kasir sewa.</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-success text-title-md shrink-0" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Perbarui sandi secara berkala untuk menjaga keamanan data setoran PADes.</span>
+            </li>
+          </ul>
+        </aside>
+      </section>
+
+      <!-- 5. Kelola Kata Sandi Kasir & Petugas Loket -->
+      <section aria-label="Kelola Kata Sandi Kasir" class="grid grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left: Form Kelola Sandi Kasir -->
+        <div class="col-span-7 bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">manage_accounts</span>
+              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Kelola Kata Sandi Kasir</h2>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">3 Akun Petugas</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Pilih Akun Kasir</span>
+            <div class="grid grid-cols-3 gap-gutter-sm" role="tablist" aria-label="Pilih akun kasir">
+              <button type="button" role="tab" aria-selected="true" id="kasir-tab-sari" onclick="selectKasirAccount(&#39;sari&#39;)" class="kasir-tab min-h-11 px-3 py-2 rounded-md bg-primary-container text-on-primary-container border border-deep-ocean-blue font-label text-label-md text-left">
+                Sari · Loket Utama
+              </button>
+              <button type="button" role="tab" aria-selected="false" id="kasir-tab-budi" onclick="selectKasirAccount(&#39;budi&#39;)" class="kasir-tab min-h-11 px-3 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue font-label text-label-md text-left">
+                Budi · Sewa Alat
+              </button>
+              <button type="button" role="tab" aria-selected="false" id="kasir-tab-rina" onclick="selectKasirAccount(&#39;rina&#39;)" class="kasir-tab min-h-11 px-3 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue font-label text-label-md text-left">
+                Rina · Shift Sore
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col">
+              <span id="kasir-selected-name" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Sari Wulandari</span>
+              <span id="kasir-selected-meta" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Username: kasir_sari · Loket Tiket Utama</span>
+            </div>
+            <span id="kasir-selected-badge" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Aktif</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Kata Sandi Baru Kasir</span>
+              <div class="relative flex items-center">
+                <input id="kasir-pwd-new" type="password" placeholder="Minimal 6 karakter" class="min-h-11 w-full rounded-md bg-surface text-on-surface border border-outline-variant pl-3.5 pr-11 py-2 font-body text-body-md focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <button type="button" onclick="togglePwdVis(&#39;kasir-pwd-new&#39;, this)" aria-label="Tampilkan kata sandi baru kasir" class="absolute right-2 w-9 h-9 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Konfirmasi Sandi Kasir</span>
+              <div class="relative flex items-center">
+                <input id="kasir-pwd-confirm" type="password" placeholder="Ulangi kata sandi kasir" class="min-h-11 w-full rounded-md bg-surface text-on-surface border border-outline-variant pl-3.5 pr-11 py-2 font-body text-body-md focus:border-deep-ocean-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <button type="button" onclick="togglePwdVis(&#39;kasir-pwd-confirm&#39;, this)" aria-label="Tampilkan konfirmasi sandi kasir" class="absolute right-2 w-9 h-9 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+          </div>
+
+          <label class="flex items-center gap-gutter-sm cursor-pointer">
+            <input id="kasir-active" type="checkbox" checked class="w-4 h-4 rounded border-outline-variant text-primary focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Akun kasir aktif dan dapat masuk ke aplikasi loket</span>
+          </label>
+
+          <div id="kasir-pwd-banner" hidden role="status" class="rounded-md bg-success-container text-on-success-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span id="kasir-pwd-icon" class="material-symbols-outlined text-title-md text-success" aria-hidden="true">check_circle</span>
+            <span id="kasir-pwd-text" data-design-text-token="label-md" class="font-label text-label-md">Kata sandi kasir berhasil diperbarui.</span>
+          </div>
+
+          <div class="flex items-center justify-end gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+            <button type="button" onclick="saveKasirPassword()" class="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-md bg-primary text-on-primary hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">vpn_key</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Simpan Sandi Kasir</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Daftar Akun Kasir -->
+        <aside aria-label="Daftar Akun Kasir" class="col-span-5 bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm border-b border-outline-variant pb-gutter-md">
+            <span class="material-symbols-outlined text-coastal-teal text-title-lg" aria-hidden="true">badge</span>
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Daftar Akun Kasir</h2>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Sari Wulandari</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">kasir_sari · Diperbarui <span id="kasir-updated-sari">2 hari lalu</span></span>
+              </div>
+              <span id="kasir-status-sari" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Aktif</span>
+              </span>
+            </div>
+
+            <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Budi Santoso</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">kasir_budi · Diperbarui <span id="kasir-updated-budi">5 hari lalu</span></span>
+              </div>
+              <span id="kasir-status-budi" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Aktif</span>
+              </span>
+            </div>
+
+            <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Rina Oktavia</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">kasir_rina · Diperbarui <span id="kasir-updated-rina">1 minggu lalu</span></span>
+              </div>
+              <span id="kasir-status-rina" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Aktif</span>
+              </span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const adminBanks = {
+      bri: { name: 'Bank BRI', code: '002', rek: '0051-0100-4829-534', holder: 'Pokdarwis Pantai Wedi Awu', active: true },
+      bca: { name: 'Bank BCA', code: '014', rek: '315-088-4921', holder: 'Pokdarwis Pantai Wedi Awu', active: true },
+      mandiri: { name: 'Bank Mandiri', code: '008', rek: '144-00-2094812-7', holder: 'BUMDes Tirta Wedi Awu', active: true },
+      jatim: { name: 'Bank Jatim', code: '114', rek: '004-298104-2', holder: 'Kas Desa Wisata Wedi Awu', active: true }
+    };
+    let currentAdminBank = 'bri';
+
+    function selectAdminBank(key) {
+      currentAdminBank = key;
+      document.querySelectorAll('.adm-bank-tab').forEach(btn => {
+        const active = btn.id === 'adm-bank-tab-' + key;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.className = active
+          ? 'adm-bank-tab min-h-11 px-3 py-2 rounded-md bg-primary-container text-on-primary-container border border-deep-ocean-blue font-label text-label-md'
+          : 'adm-bank-tab min-h-11 px-3 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue font-label text-label-md';
+      });
+      const b = adminBanks[key];
+      document.getElementById('adm-bank-name').value = b.name;
+      document.getElementById('adm-bank-code').value = b.code;
+      document.getElementById('adm-bank-rek').value = b.rek;
+      document.getElementById('adm-bank-holder').value = b.holder;
+      document.getElementById('adm-bank-active').checked = b.active;
+      document.getElementById('bank-save-banner').hidden = true;
+      syncBankPreview();
+    }
+
+    function syncBankPreview() {
+      const name = document.getElementById('adm-bank-name').value.trim() || 'Bank';
+      const code = document.getElementById('adm-bank-code').value.trim() || '-';
+      const rek = document.getElementById('adm-bank-rek').value.trim() || '-';
+      const holder = document.getElementById('adm-bank-holder').value.trim() || '-';
+      document.getElementById('prev-bank-name').textContent = name;
+      document.getElementById('prev-bank-code').textContent = code;
+      document.getElementById('prev-bank-rek').textContent = rek;
+      document.getElementById('prev-bank-holder').textContent = holder;
+    }
+
+    function saveAdminBank() {
+      const b = adminBanks[currentAdminBank];
+      b.name = document.getElementById('adm-bank-name').value.trim() || b.name;
+      b.code = document.getElementById('adm-bank-code').value.trim() || b.code;
+      b.rek = document.getElementById('adm-bank-rek').value.trim() || b.rek;
+      b.holder = document.getElementById('adm-bank-holder').value.trim() || b.holder;
+      b.active = document.getElementById('adm-bank-active').checked;
+      syncBankPreview();
+      document.getElementById('bank-save-text').textContent = `Rekening ${b.name} (${b.rek}) berhasil diperbarui dan aktif di kasir.`;
+      document.getElementById('bank-save-banner').hidden = false;
+    }
+
+    function handleQrisUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      document.getElementById('qris-file-name').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = document.getElementById('preview-qr-img');
+        const svg = document.getElementById('preview-qr-svg');
+        img.src = e.target.result;
+        img.hidden = false;
+        svg.hidden = true;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function syncPreview() {
+      const merchant = document.getElementById('qris-merchant-input').value.trim() || 'Pantai Wedi Awu — Pokdarwis Malang';
+      const nmid = document.getElementById('qris-nmid-input').value.trim() || 'ID1026048912345';
+      const bank = document.getElementById('qris-bank-select').value;
+      document.getElementById('preview-merchant').textContent = merchant;
+      document.getElementById('preview-nmid').textContent = 'NMID: ' + nmid;
+      document.getElementById('preview-bank').textContent = bank;
+    }
+
+    function resetQris() {
+      document.getElementById('qris-merchant-input').value = 'Pantai Wedi Awu — Pokdarwis Malang';
+      document.getElementById('qris-nmid-input').value = 'ID1026048912345';
+      document.getElementById('qris-bank-select').selectedIndex = 0;
+      document.getElementById('qris-file-name').textContent = 'Klik untuk unggah gambar QRIS wisata';
+      document.getElementById('qris-file-input').value = '';
+      document.getElementById('preview-qr-img').hidden = true;
+      document.getElementById('preview-qr-img').src = '';
+      document.getElementById('preview-qr-svg').hidden = false;
+      document.getElementById('qris-save-banner').hidden = true;
+      syncPreview();
+    }
+
+    function saveQris() {
+      syncPreview();
+      document.getElementById('qris-save-banner').hidden = false;
+    }
+
+    function togglePwdVis(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        inp.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function saveAdminPassword() {
+      const cur = document.getElementById('pwd-current').value;
+      const nw = document.getElementById('pwd-new').value;
+      const cfm = document.getElementById('pwd-confirm').value;
+      const banner = document.getElementById('pwd-feedback-banner');
+      const icon = document.getElementById('pwd-feedback-icon');
+      const txt = document.getElementById('pwd-feedback-text');
+
+      if (!cur || nw.length < 8 || nw !== cfm) {
+        banner.className = 'rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
+        icon.className = 'material-symbols-outlined text-title-md text-error';
+        icon.textContent = 'error';
+        txt.textContent = !cur
+          ? 'Masukkan kata sandi saat ini terlebih dahulu.'
+          : nw.length < 8
+            ? 'Kata sandi baru minimal 8 karakter.'
+            : 'Konfirmasi kata sandi baru tidak cocok.';
+        banner.hidden = false;
+        return;
+      }
+
+      banner.className = 'rounded-md bg-success-container text-on-success-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
+      icon.className = 'material-symbols-outlined text-title-md text-success';
+      icon.textContent = 'check_circle';
+      txt.textContent = 'Kata sandi Admin berhasil diperbarui.';
+      banner.hidden = false;
+      document.getElementById('pwd-current').value = '';
+      document.getElementById('pwd-new').value = '';
+      document.getElementById('pwd-confirm').value = '';
+    }
+
+    const kasirAccounts = {
+      sari: { name: 'Sari Wulandari', username: 'kasir_sari', role: 'Loket Tiket Utama', active: true, updated: '2 hari lalu' },
+      budi: { name: 'Budi Santoso', username: 'kasir_budi', role: 'Kasir Sewa Alat', active: true, updated: '5 hari lalu' },
+      rina: { name: 'Rina Oktavia', username: 'kasir_rina', role: 'Loket Shift Sore', active: true, updated: '1 minggu lalu' }
+    };
+    let currentKasirKey = 'sari';
+
+    function selectKasirAccount(key) {
+      currentKasirKey = key;
+      document.querySelectorAll('.kasir-tab').forEach(btn => {
+        const active = btn.id === 'kasir-tab-' + key;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.className = active
+          ? 'kasir-tab min-h-11 px-3 py-2 rounded-md bg-primary-container text-on-primary-container border border-deep-ocean-blue font-label text-label-md text-left'
+          : 'kasir-tab min-h-11 px-3 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue font-label text-label-md text-left';
+      });
+      const k = kasirAccounts[key];
+      document.getElementById('kasir-selected-name').textContent = k.name;
+      document.getElementById('kasir-selected-meta').textContent = `Username: ${k.username} · ${k.role}`;
+      document.getElementById('kasir-active').checked = k.active;
+      const badge = document.getElementById('kasir-selected-badge');
+      badge.className = k.active
+        ? 'inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container'
+        : 'inline-flex items-center px-2.5 py-1 rounded-full bg-error-container text-on-error-container';
+      badge.querySelector('span').textContent = k.active ? 'Aktif' : 'Nonaktif';
+      document.getElementById('kasir-pwd-new').value = '';
+      document.getElementById('kasir-pwd-confirm').value = '';
+      document.getElementById('kasir-pwd-banner').hidden = true;
+    }
+
+    function saveKasirPassword() {
+      const k = kasirAccounts[currentKasirKey];
+      const nw = document.getElementById('kasir-pwd-new').value;
+      const cfm = document.getElementById('kasir-pwd-confirm').value;
+      const isActive = document.getElementById('kasir-active').checked;
+      const banner = document.getElementById('kasir-pwd-banner');
+      const icon = document.getElementById('kasir-pwd-icon');
+      const txt = document.getElementById('kasir-pwd-text');
+
+      if (nw.length > 0 && (nw.length < 6 || nw !== cfm)) {
+        banner.className = 'rounded-md bg-error-container text-on-error-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
+        icon.className = 'material-symbols-outlined text-title-md text-error';
+        icon.textContent = 'error';
+        txt.textContent = nw.length < 6
+          ? 'Kata sandi kasir minimal 6 karakter.'
+          : 'Konfirmasi kata sandi kasir tidak cocok.';
+        banner.hidden = false;
+        return;
+      }
+
+      k.active = isActive;
+      if (nw.length >= 6) {
+        k.updated = 'Baru saja';
+        document.getElementById('kasir-updated-' + currentKasirKey).textContent = 'Baru saja';
+      }
+      const statusBadge = document.getElementById('kasir-status-' + currentKasirKey);
+      statusBadge.className = k.active
+        ? 'inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container'
+        : 'inline-flex items-center px-2.5 py-1 rounded-full bg-error-container text-on-error-container';
+      statusBadge.querySelector('span').textContent = k.active ? 'Aktif' : 'Nonaktif';
+
+      const selBadge = document.getElementById('kasir-selected-badge');
+      selBadge.className = k.active
+        ? 'inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container'
+        : 'inline-flex items-center px-2.5 py-1 rounded-full bg-error-container text-on-error-container';
+      selBadge.querySelector('span').textContent = k.active ? 'Aktif' : 'Nonaktif';
+
+      banner.className = 'rounded-md bg-success-container text-on-success-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm';
+      icon.className = 'material-symbols-outlined text-title-md text-success';
+      icon.textContent = 'check_circle';
+      txt.textContent = nw.length >= 6
+        ? `Kata sandi & status akun ${k.name} (${k.username}) berhasil diperbarui.`
+        : `Status akun ${k.name} (${k.username}) berhasil diperbarui.`;
+      banner.hidden = false;
+      document.getElementById('kasir-pwd-new').value = '';
+      document.getElementById('kasir-pwd-confirm').value = '';
+    }
+  </script>
+
+
+</body></html>

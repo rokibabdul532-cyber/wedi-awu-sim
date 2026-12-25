@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status Banner &amp; Toast Notifikasi — Wedi Awu SIM</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-ocean-blue': '#0284C7',
+        'coastal-teal': '#0D9488',
+        'emerald-green': '#10B981',
+        'warm-amber': '#F59E0B',
+        'coral-red': '#EF4444',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#001D31',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#94A3B8',
+        'outline-variant': '#E2E8F0',
+        'success': '#006C49',
+        'on-success': '#FFFFFF',
+        'success-container': '#BEFFDB',
+        'on-success-container': '#002113',
+        'warning': '#855300',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#2A1700',
+        'error': '#B91A24',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto bg-background px-page-margin py-gutter-xl flex flex-col gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header Showcase -->
+    <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Notifikasi &amp; Status</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Komponen status koneksi dan umpan balik POS</p>
+      </div>
+      <!-- Connection Status Badge -->
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Online</span>
+      </span>
+    </header>
+
+    <!-- 1. Status Banner - Mode Offline -->
+    <section aria-label="Status Banner Mode Offline" class="flex flex-col gap-gutter-sm">
+      <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Status Banner - Mode Offline</span>
+
+      <div role="alert" class="w-full rounded-md bg-error-container border border-coral-red/30 border-l-4 border-l-coral-red p-gutter-lg flex items-start gap-gutter-md shadow-sm">
+        <span class="material-symbols-outlined text-headline-md text-error shrink-0" aria-hidden="true">wifi_off</span>
+        <div class="flex flex-col gap-0.5">
+          <strong data-design-text-token="title-md" class="font-title text-title-md text-on-error-container">Mode Offline Aktif</strong>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-error-container tabular-nums">
+            Sinyal terputus. 12 transaksi tersimpan aman di HP.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Toast - Sedang Sinkronisasi -->
+    <section aria-label="Toast Sedang Sinkronisasi" class="flex flex-col gap-gutter-sm">
+      <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Toast - Sedang Sinkronisasi</span>
+
+      <div class="flex justify-center">
+        <div role="status" class="inline-flex items-center gap-gutter-md rounded-full bg-on-background text-surface px-gutter-lg py-gutter-md shadow-md">
+          <span class="material-symbols-outlined text-title-lg text-warm-amber animate-spin shrink-0" aria-hidden="true">sync</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-surface tabular-nums">Menyinkronkan 12 data ke server...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Toast - Sinkronisasi Berhasil -->
+    <section aria-label="Toast Sinkronisasi Berhasil" class="flex flex-col gap-gutter-sm">
+      <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Toast - Sinkronisasi Berhasil</span>
+
+      <div role="status" class="w-full rounded-md bg-success text-on-success px-gutter-lg py-gutter-md shadow-md flex items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-headline-md text-on-success shrink-0" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-success">Berhasil! Semua data telah tersinkronisasi.</span>
+      </div>
+    </section>
+
+    <!-- 4. Toast - Transaksi & Cetak Sukses -->
+    <section aria-label="Toast Transaksi dan Cetak Sukses" class="flex flex-col gap-gutter-sm">
+      <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Toast - Transaksi &amp; Cetak Sukses</span>
+
+      <div id="receipt-toast" role="status" class="w-full rounded-md bg-surface text-on-surface border border-outline-variant border-l-4 border-l-emerald-green p-gutter-lg shadow-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-start gap-gutter-md min-w-0">
+          <span class="material-symbols-outlined text-headline-md text-success shrink-0" aria-hidden="true">print</span>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <strong data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">Tiket #WA-0812 Tersimpan</strong>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">
+              Total Rp 35.000 • Struk sedang dicetak
+            </p>
+          </div>
+        </div>
+
+        <button type="button" onclick="document.getElementById(&#39;receipt-toast&#39;).hidden = true;" class="min-h-11 px-3 py-2 rounded-md text-primary hover:bg-primary-container transition-colors duration-state-change shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Tutup</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+
+
+</body></html>

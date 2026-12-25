@@ -1,0 +1,509 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Jumlah Pengunjung Pantai Wedi Awu — Wedi Awu SIM</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-ocean-blue': '#0284C7',
+        'coastal-teal': '#0D9488',
+        'emerald-green': '#10B981',
+        'warm-amber': '#F59E0B',
+        'coral-red': '#EF4444',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#001D31',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#94A3B8',
+        'outline-variant': '#E2E8F0',
+        'success': '#006C49',
+        'on-success': '#FFFFFF',
+        'success-container': '#BEFFDB',
+        'on-success-container': '#002113',
+        'warning': '#855300',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#2A1700',
+        'error': '#B91A24',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar (Same Shell as PemasukanDesa.html) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface border-r border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-md px-gutter-sm py-gutter-xs">
+          <div class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">waves</span>
+          </div>
+          <div class="min-w-0">
+            <span data-design-text-token="title-md" class="block font-headline text-title-md text-on-surface leading-tight">Wedi Awu SIM</span>
+            <span data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface-variant">Manajemen Pantai</span>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav aria-label="Navigasi Utama" class="flex flex-col gap-gutter-xs">
+          <a href="#ringkasan" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Ringkasan</span>
+          </a>
+          <a href="#loket" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">confirmation_number</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Loket Tiket</span>
+          </a>
+          <a href="#sewa" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">surfing</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sewa Perlengkapan</span>
+          </a>
+          <a href="#pades" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Pemasukan Desa</span>
+          </a>
+          <a href="#keuangan" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Laporan Keuangan</span>
+          </a>
+          <a href="#pengunjung" aria-current="page" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md bg-primary-container text-on-primary-container border border-deep-ocean-blue transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg text-deep-ocean-blue" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Laporan Pengunjung</span>
+          </a>
+          <a href="#pengaturan" class="flex items-center gap-gutter-md min-h-11 px-gutter-md py-2.5 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_2</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">QRIS &amp; Rekening</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-gutter-md rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+            <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Online</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Tersinkron</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Pantai Wedi Awu</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Admin Loket &amp; Pengunjung</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-section flex flex-col gap-gutter-xl max-w-6xl">
+
+      <!-- 1. Header -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Laporan Jumlah Pengunjung Pantai Wedi Awu</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Rekapitulasi data kunjungan wisatawan Pantai Wedi Awu berdasarkan periode harian, mingguan, bulanan, dan rentang waktu.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm shrink-0" role="group" aria-label="Export Laporan Pengunjung">
+          <button type="button" onclick="triggerExport(&#39;PDF&#39;)" class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-surface text-on-surface border border-outline-variant hover:bg-error-container hover:text-on-error-container active:scale-[0.98] transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-error" aria-hidden="true">picture_as_pdf</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Export PDF</span>
+          </button>
+          <button type="button" onclick="triggerExport(&#39;Word (.docx)&#39;)" class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-surface text-on-surface border border-outline-variant hover:bg-primary-container hover:text-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Export Word</span>
+          </button>
+          <button type="button" onclick="triggerExport(&#39;Excel (.xlsx)&#39;)" class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-surface text-on-surface border border-outline-variant hover:bg-success-container hover:text-on-success-container active:scale-[0.98] transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">table_view</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Export Excel</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Notifikasi Export -->
+      <div id="export-toast" hidden role="status" aria-live="polite" class="bg-success-container text-on-success-container border border-emerald-green/30 rounded-lg px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md shadow-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-lg text-success" aria-hidden="true">check_circle</span>
+          <span id="export-toast-text" data-design-text-token="body-md" class="font-body text-body-md font-semibold">Laporan berhasil disiapkan.</span>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;export-toast&#39;).hidden = true" aria-label="Tutup notifikasi" class="inline-flex items-center justify-center w-8 h-8 rounded-md hover:bg-surface/40">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- 2. Filter Periode & Rentang Waktu -->
+      <section aria-label="Filter Periode Laporan" class="bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-wrap items-center justify-between gap-gutter-lg">
+        <!-- Segmented Tabs -->
+        <div role="tablist" aria-label="Pilih Jenis Periode" class="inline-flex p-1 rounded-md bg-surface-container border border-outline-variant gap-1">
+          <button role="tab" id="tab-harian" aria-selected="true" onclick="switchPeriod(&#39;harian&#39;)" class="period-tab min-h-10 px-4 py-2 rounded-DEFAULT bg-surface text-primary shadow-sm transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Harian</span>
+          </button>
+          <button role="tab" id="tab-mingguan" aria-selected="false" onclick="switchPeriod(&#39;mingguan&#39;)" class="period-tab min-h-10 px-4 py-2 rounded-DEFAULT text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Mingguan</span>
+          </button>
+          <button role="tab" id="tab-bulanan" aria-selected="false" onclick="switchPeriod(&#39;bulanan&#39;)" class="period-tab min-h-10 px-4 py-2 rounded-DEFAULT text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Bulanan</span>
+          </button>
+          <button role="tab" id="tab-rentang" aria-selected="false" onclick="switchPeriod(&#39;rentang&#39;)" class="period-tab min-h-10 px-4 py-2 rounded-DEFAULT text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Rentang Waktu</span>
+          </button>
+        </div>
+
+        <!-- Date Range Controls -->
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <label class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Dari</span>
+            <input id="date-start" type="date" value="2026-12-17" class="min-h-10 rounded-md bg-surface text-on-surface border border-outline-variant px-3 py-1.5 font-body text-body-md tabular-nums focus:border-deep-ocean-blue focus:ring-2 focus:ring-primary-container focus:outline-none">
+          </label>
+          <label class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Sampai</span>
+            <input id="date-end" type="date" value="2026-12-23" class="min-h-10 rounded-md bg-surface text-on-surface border border-outline-variant px-3 py-1.5 font-body text-body-md tabular-nums focus:border-deep-ocean-blue focus:ring-2 focus:ring-primary-container focus:outline-none">
+          </label>
+          <button type="button" onclick="switchPeriod(&#39;rentang&#39;)" class="min-h-10 px-4 py-2 rounded-md bg-primary-container text-on-primary-container border border-deep-ocean-blue hover:bg-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Terapkan</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Summary Metric Cards -->
+      <section aria-label="Ringkasan Pengunjung" class="grid grid-cols-3 gap-gutter-lg items-stretch">
+        <!-- Card 1 -->
+        <article class="h-full bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Pengunjung</span>
+            <span class="material-symbols-outlined text-coastal-teal text-headline-md" aria-hidden="true">groups</span>
+          </div>
+          <p id="metric-total" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface font-bold tabular-nums">1.480 orang</p>
+          <span id="metric-period-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Per 23 Desember 2026</span>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="h-full bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Komposisi Pengunjung</span>
+            <span class="material-symbols-outlined text-deep-ocean-blue text-headline-md" aria-hidden="true">beach_access</span>
+          </div>
+          <p id="metric-composition" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface font-bold tabular-nums">1.060 Dewasa · 420 Anak</p>
+          <span id="metric-composition-detail" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">71,6% Dewasa · 28,4% Anak</span>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="h-full bg-surface border border-outline-variant rounded-lg p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Tren Kunjungan</span>
+            <span class="material-symbols-outlined text-success text-headline-md" aria-hidden="true">trending_up</span>
+          </div>
+          <p id="metric-growth" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-success font-bold tabular-nums">+18,4%</p>
+          <span id="metric-growth-detail" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">+230 orang dibanding kemarin</span>
+        </article>
+      </section>
+
+      <!-- 4. Table Card -->
+      <section aria-label="Rincian Jumlah Pengunjung" class="w-full bg-surface text-on-surface border border-outline-variant rounded-lg shadow-sm overflow-hidden flex flex-col">
+        <header class="px-gutter-xl py-gutter-lg border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 id="table-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Rincian Harian (7 Hari Terakhir)</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+            <span id="table-badge" data-design-text-token="label-sm" class="font-label text-label-sm">Mode: Harian</span>
+          </span>
+        </header>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low border-b border-outline-variant">
+                <th scope="col" class="px-gutter-xl py-gutter-md font-label text-label-md text-on-surface-variant">Periode / Tanggal</th>
+                <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">Dewasa</th>
+                <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">Anak-anak</th>
+                <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">Asal Terbanyak</th>
+                <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">Tren</th>
+                <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">Total Pengunjung</th>
+                <th scope="col" class="px-gutter-xl py-gutter-md font-label text-label-md text-on-surface-variant">Status Data</th>
+              </tr>
+            </thead>
+            <tbody id="report-tbody" class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                <td class="px-gutter-xl py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">23 Des 2026</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">1.060</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">420</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Malang</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md text-success tabular-nums">+18,4%</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface font-bold tabular-nums">1.480 orang</span></td>
+                <td class="px-gutter-xl py-gutter-lg">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
+                    <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Tersinkron</span>
+                  </span>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                <td class="px-gutter-xl py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">22 Des 2026</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">890</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">360</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Surabaya</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md text-success tabular-nums">+6,8%</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface font-bold tabular-nums">1.250 orang</span></td>
+                <td class="px-gutter-xl py-gutter-lg">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
+                    <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Tersinkron</span>
+                  </span>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                <td class="px-gutter-xl py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">21 Des 2026</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">835</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">335</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Malang</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md text-error tabular-nums">-37,1%</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface font-bold tabular-nums">1.170 orang</span></td>
+                <td class="px-gutter-xl py-gutter-lg">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
+                    <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Tersinkron</span>
+                  </span>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+                <td class="px-gutter-xl py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">20 Des 2026</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">1.320</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">540</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Surabaya</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md text-success tabular-nums">+24,0%</span></td>
+                <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface font-bold tabular-nums">1.860 orang</span></td>
+                <td class="px-gutter-xl py-gutter-lg">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container">
+                    <span class="w-2 h-2 rounded-full bg-warm-amber" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Menunggu Sync</span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const datasets = {
+      harian: {
+        title: 'Rincian Harian (7 Hari Terakhir)',
+        badge: 'Mode: Harian',
+        total: '1.480 orang',
+        periodLabel: 'Per 23 Desember 2026',
+        composition: '1.060 Dewasa · 420 Anak',
+        compositionDetail: '71,6% Dewasa · 28,4% Anak',
+        growth: '+18,4%',
+        growthDetail: '+230 orang dibanding kemarin',
+        rows: [
+          ['23 Des 2026', '1.060', '420', 'Malang', '+18,4%', '1.480 orang', 'Tersinkron', true],
+          ['22 Des 2026', '890', '360', 'Surabaya', '+6,8%', '1.250 orang', 'Tersinkron', true],
+          ['21 Des 2026', '835', '335', 'Malang', '-37,1%', '1.170 orang', 'Tersinkron', true],
+          ['20 Des 2026', '1.320', '540', 'Surabaya', '+24,0%', '1.860 orang', 'Menunggu Sync', false]
+        ]
+      },
+      mingguan: {
+        title: 'Rincian Mingguan (Desember 2026)',
+        badge: 'Mode: Mingguan',
+        total: '7.840 orang',
+        periodLabel: 'Minggu ke-4 Desember 2026',
+        composition: '5.580 Dewasa · 2.260 Anak',
+        compositionDetail: '71,2% Dewasa · 28,8% Anak',
+        growth: '+14,2%',
+        growthDetail: '+975 orang dibanding minggu lalu',
+        rows: [
+          ['Minggu 4 (17–23 Des)', '5.580', '2.260', 'Malang', '+14,2%', '7.840 orang', 'Tersinkron', true],
+          ['Minggu 3 (10–16 Des)', '4.890', '1.975', 'Surabaya', '+8,5%', '6.865 orang', 'Tersinkron', true],
+          ['Minggu 2 (03–09 Des)', '4.510', '1.815', 'Malang', '+5,1%', '6.325 orang', 'Tersinkron', true],
+          ['Minggu 1 (26 Nov–02 Des)', '4.290', '1.730', 'Sidoarjo', '-2,4%', '6.020 orang', 'Tersinkron', true]
+        ]
+      },
+      bulanan: {
+        title: 'Rincian Bulanan (Semester II 2026)',
+        badge: 'Mode: Bulanan',
+        total: '28.450 orang',
+        periodLabel: 'Bulan Desember 2026',
+        composition: '20.120 Dewasa · 8.330 Anak',
+        compositionDetail: '70,7% Dewasa · 29,3% Anak',
+        growth: '+22,6%',
+        growthDetail: '+5.240 orang dibanding bulan lalu',
+        rows: [
+          ['Desember 2026', '20.120', '8.330', 'Malang', '+22,6%', '28.450 orang', 'Berjalan', false],
+          ['November 2026', '16.410', '6.800', 'Surabaya', '+9,4%', '23.210 orang', 'Tersinkron', true],
+          ['Oktober 2026', '15.020', '6.190', 'Malang', '+6,2%', '21.210 orang', 'Tersinkron', true],
+          ['September 2026', '14.150', '5.820', 'Blitar', '+4,8%', '19.970 orang', 'Tersinkron', true]
+        ]
+      },
+      rentang: {
+        title: 'Rincian Rentang Waktu Kustom',
+        badge: 'Mode: Rentang Waktu',
+        total: '7.840 orang',
+        periodLabel: 'Rentang 17–23 Desember 2026',
+        composition: '5.580 Dewasa · 2.260 Anak',
+        compositionDetail: '71,2% Dewasa · 28,8% Anak',
+        growth: '1.120/hari',
+        growthDetail: 'Rata-rata kunjungan harian',
+        rows: [
+          ['17–23 Des 2026 (Total)', '5.580', '2.260', 'Malang', '+14,2%', '7.840 orang', 'Tersinkron', true],
+          ['Loket Utama Pantai', '3.420', '1.410', 'Malang', '+16,0%', '4.830 orang', 'Tersinkron', true],
+          ['Loket Parkir Timur', '1.380', '540', 'Surabaya', '+11,5%', '1.920 orang', 'Tersinkron', true],
+          ['Loket Rombongan / Bus', '780', '310', 'Sidoarjo', '+9,8%', '1.090 orang', 'Tersinkron', true]
+        ]
+      }
+    };
+
+    let currentPeriod = 'harian';
+    const periodNames = { harian: 'Harian', mingguan: 'Mingguan', bulanan: 'Bulanan', rentang: 'Rentang Waktu' };
+
+    function triggerExport(format) {
+      const toast = document.getElementById('export-toast');
+      const text = document.getElementById('export-toast-text');
+      text.textContent = `Laporan Pengunjung Pantai Wedi Awu (${periodNames[currentPeriod]}) format ${format} siap diunduh.`;
+      toast.hidden = false;
+    }
+
+    function switchPeriod(key) {
+      currentPeriod = key;
+      document.querySelectorAll('.period-tab').forEach(btn => {
+        const active = btn.id === 'tab-' + key;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          btn.classList.add('bg-surface', 'text-primary', 'shadow-sm');
+          btn.classList.remove('text-on-surface-variant');
+        } else {
+          btn.classList.remove('bg-surface', 'text-primary', 'shadow-sm');
+          btn.classList.add('text-on-surface-variant');
+        }
+      });
+
+      const d = datasets[key];
+      document.getElementById('table-title').textContent = d.title;
+      document.getElementById('table-badge').textContent = d.badge;
+      document.getElementById('metric-total').textContent = d.total;
+      document.getElementById('metric-period-label').textContent = d.periodLabel;
+      document.getElementById('metric-composition').textContent = d.composition;
+      document.getElementById('metric-composition-detail').textContent = d.compositionDetail;
+      document.getElementById('metric-growth').textContent = d.growth;
+      document.getElementById('metric-growth-detail').textContent = d.growthDetail;
+
+      const tbody = document.getElementById('report-tbody');
+      tbody.innerHTML = d.rows.map(r => `
+        <tr class="hover:bg-surface-container-low transition-colors duration-state-change">
+          <td class="px-gutter-xl py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">${r[0]}</span></td>
+          <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">${r[1]}</span></td>
+          <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">${r[2]}</span></td>
+          <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">${r[3]}</span></td>
+          <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="label-md" class="font-label text-label-md ${r[4].startsWith('-') ? 'text-error' : 'text-success'} tabular-nums">${r[4]}</span></td>
+          <td class="px-gutter-lg py-gutter-lg"><span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface font-bold tabular-nums">${r[5]}</span></td>
+          <td class="px-gutter-xl py-gutter-lg">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${r[7] ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container'}">
+              <span class="w-2 h-2 rounded-full ${r[7] ? 'bg-emerald-green' : 'bg-warm-amber'}" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">${r[6]}</span>
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+  </script>
+
+
+</body></html>

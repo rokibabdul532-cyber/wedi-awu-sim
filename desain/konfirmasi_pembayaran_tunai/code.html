@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konfirmasi Pembayaran Tunai — Wedi Awu SIM</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-ocean-blue': '#0284C7',
+        'coastal-teal': '#0D9488',
+        'emerald-green': '#10B981',
+        'warm-amber': '#F59E0B',
+        'coral-red': '#EF4444',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#001D31',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#94A3B8',
+        'outline-variant': '#E2E8F0',
+        'success': '#006C49',
+        'on-success': '#FFFFFF',
+        'success-container': '#BEFFDB',
+        'on-success-container': '#002113',
+        'warning': '#855300',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#2A1700',
+        'error': '#B91A24',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto relative flex flex-col justify-end bg-background overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Background POS Screen Preview (Dimmed) -->
+    <div aria-hidden="true" class="absolute inset-0 flex flex-col justify-between p-page-margin pointer-events-none select-none">
+      <div class="flex items-center justify-between py-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary-container"></div>
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-title-lg text-on-surface">Loket Tiket</span>
+            <span class="font-label text-label-md text-on-surface-variant">Sabtu, Akhir Pekan</span>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Online</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-gutter-md my-auto opacity-60">
+        <div class="h-36 rounded-lg bg-primary-container border border-deep-ocean-blue"></div>
+        <div class="h-36 rounded-lg bg-surface border border-outline-variant"></div>
+        <div class="h-36 rounded-lg bg-primary-container border border-deep-ocean-blue"></div>
+        <div class="h-36 rounded-lg bg-surface border border-outline-variant"></div>
+      </div>
+
+      <div class="h-16 rounded-lg bg-surface border border-outline-variant"></div>
+    </div>
+
+    <!-- Dimmed Dark Backdrop -->
+    <div aria-hidden="true" class="absolute inset-0 bg-on-background/60 z-10"></div>
+
+    <!-- Bottom Sheet Modal -->
+    <section role="dialog" aria-modal="true" aria-labelledby="modal-title" class="relative z-20 w-full bg-surface text-on-surface rounded-t-3xl shadow-xl px-page-margin pt-gutter-md pb-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1.5 rounded-full bg-surface-container-high mx-auto" aria-hidden="true"></div>
+
+      <!-- 1. Header -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <h1 id="modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+          Konfirmasi Pembayaran Tunai
+        </h1>
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tutup konfirmasi pembayaran" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- 2. Total Summary Box + Edit Orderan -->
+      <div class="bg-background border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Total Tagihan</span>
+          <span id="summary-total-due" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-deep-ocean-blue font-bold tabular-nums">Rp 35.000</span>
+        </div>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <p id="summary-items-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">2x Dewasa, 1x Parkir Motor</p>
+          <button type="button" onclick="toggleOrderEditor()" class="inline-flex items-center gap-1 min-h-9 px-2.5 py-1 rounded-md bg-primary-container text-on-primary-container font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">edit</span>
+            <span>Edit Orderan</span>
+          </button>
+        </div>
+
+        <div id="inline-order-editor" hidden class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Tiket Dewasa (Rp 15.000)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="editOrderQty(&#39;dewasa&#39;, -1)" class="w-8 h-8 rounded-full bg-surface border border-outline-variant font-bold">-</button>
+              <span id="ord-dewasa" class="min-w-4 text-center font-headline text-title-md font-bold tabular-nums">2</span>
+              <button type="button" onclick="editOrderQty(&#39;dewasa&#39;, 1)" class="w-8 h-8 rounded-full bg-surface border border-deep-ocean-blue text-primary font-bold">+</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Tiket Anak (Rp 10.000)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="editOrderQty(&#39;anak&#39;, -1)" class="w-8 h-8 rounded-full bg-surface border border-outline-variant font-bold">-</button>
+              <span id="ord-anak" class="min-w-4 text-center font-headline text-title-md font-bold tabular-nums">0</span>
+              <button type="button" onclick="editOrderQty(&#39;anak&#39;, 1)" class="w-8 h-8 rounded-full bg-surface border border-deep-ocean-blue text-primary font-bold">+</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Parkir Motor (Rp 5.000)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="editOrderQty(&#39;motor&#39;, -1)" class="w-8 h-8 rounded-full bg-surface border border-outline-variant font-bold">-</button>
+              <span id="ord-motor" class="min-w-4 text-center font-headline text-title-md font-bold tabular-nums">1</span>
+              <button type="button" onclick="editOrderQty(&#39;motor&#39;, 1)" class="w-8 h-8 rounded-full bg-surface border border-deep-ocean-blue text-primary font-bold">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Cash Received Input -->
+      <!-- COMPONENT: input-field-text -->
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-sm w-full">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Uang Diterima</span>
+        <input id="cash-input" type="text" inputmode="numeric" value="Rp 50.000" oninput="recalcFromInput(this.value)" class="min-h-14 w-full rounded-md bg-surface text-on-surface border border-outline-variant px-4 py-3 font-headline text-headline-md font-bold tabular-nums focus:border-deep-ocean-blue focus:ring-2 focus:ring-primary-container focus:outline-none transition-colors duration-state-change">
+      </label>
+
+      <!-- 4. Quick Amount Chips -->
+      <div class="grid grid-cols-4 gap-gutter-xs" role="group" aria-label="Pilih nominal cepat">
+        <button type="button" onclick="setQuickAmount(this, totalDue)" class="amount-chip min-h-11 px-2 py-2 rounded-full bg-surface text-on-surface border border-outline-variant hover:border-deep-ocean-blue transition-colors duration-state-change flex items-center justify-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Uang Pas</span>
+        </button>
+        <button type="button" onclick="setQuickAmount(this, 50000)" class="amount-chip min-h-11 px-2 py-2 rounded-full bg-primary-container text-on-primary-container border border-deep-ocean-blue transition-colors duration-state-change flex items-center justify-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Rp 50.000</span>
+        </button>
+        <button type="button" onclick="setQuickAmount(this, 100000)" class="amount-chip min-h-11 px-2 py-2 rounded-full bg-surface text-on-surface border border-outline-variant hover:border-deep-ocean-blue transition-colors duration-state-change flex items-center justify-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">Rp 100.000</span>
+        </button>
+        <button type="button" onclick="focusCustomAmount(this)" class="amount-chip min-h-11 px-2 py-2 rounded-full bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue transition-colors duration-state-change flex items-center justify-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Lainnya</span>
+        </button>
+      </div>
+
+      <!-- 5. Change Calculation (Kembalian) -->
+      <div class="bg-success-container border border-emerald-green/30 rounded-lg px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-success-container">Kembalian</span>
+        <span id="change-amount" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-success font-bold tabular-nums">Rp 15.000</span>
+      </div>
+
+      <!-- 6. Footer Action -->
+      <footer class="flex flex-col gap-gutter-sm pt-gutter-xs">
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 min-h-12 w-full px-5 py-3 rounded-md bg-primary text-on-primary font-label hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">print</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Selesaikan &amp; Cetak Struk</span>
+        </button>
+
+        <button type="button" class="inline-flex items-center justify-center min-h-11 w-full px-4 py-2 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Simpan Tanpa Cetak</span>
+        </button>
+      </footer>
+    </section>
+
+  </div>
+
+  <script>
+    let totalDue = 35000;
+    const orderQty = { dewasa: 2, anak: 0, motor: 1 };
+
+    function formatRupiah(amount) {
+      return 'Rp ' + amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function toggleOrderEditor() {
+      const el = document.getElementById('inline-order-editor');
+      el.hidden = !el.hidden;
+    }
+
+    function editOrderQty(key, delta) {
+      orderQty[key] = Math.max(0, orderQty[key] + delta);
+      document.getElementById('ord-' + key).textContent = orderQty[key];
+      totalDue = orderQty.dewasa * 15000 + orderQty.anak * 10000 + orderQty.motor * 5000;
+      document.getElementById('summary-total-due').textContent = formatRupiah(totalDue);
+      const parts = [];
+      if (orderQty.dewasa) parts.push(`${orderQty.dewasa}x Dewasa`);
+      if (orderQty.anak) parts.push(`${orderQty.anak}x Anak`);
+      if (orderQty.motor) parts.push(`${orderQty.motor}x Parkir Motor`);
+      document.getElementById('summary-items-text').textContent = parts.join(', ') || '0 item';
+      recalcFromInput(document.getElementById('cash-input').value);
+    }
+
+    function updateChange(received) {
+      const change = Math.max(0, received - totalDue);
+      document.getElementById('change-amount').textContent = formatRupiah(change);
+    }
+
+    function setQuickAmount(btn, amount) {
+      document.querySelectorAll('.amount-chip').forEach(chip => {
+        chip.classList.remove('bg-primary-container', 'text-on-primary-container', 'border-deep-ocean-blue');
+        chip.classList.add('bg-surface', 'text-on-surface', 'border-outline-variant');
+      });
+      btn.classList.remove('bg-surface', 'text-on-surface', 'text-on-surface-variant', 'border-outline-variant');
+      btn.classList.add('bg-primary-container', 'text-on-primary-container', 'border-deep-ocean-blue');
+
+      document.getElementById('cash-input').value = formatRupiah(amount);
+      updateChange(amount);
+    }
+
+    function focusCustomAmount(btn) {
+      setQuickAmount(btn, 0);
+      const input = document.getElementById('cash-input');
+      input.value = '';
+      input.focus();
+    }
+
+    function recalcFromInput(val) {
+      const digits = parseInt(val.replace(/\D/g, ''), 10) || 0;
+      updateChange(digits);
+    }
+  </script>
+
+
+</body></html>

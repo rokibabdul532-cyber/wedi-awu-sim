@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran Transfer Bank — Wedi Awu SIM</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-ocean-blue': '#0284C7',
+        'coastal-teal': '#0D9488',
+        'emerald-green': '#10B981',
+        'warm-amber': '#F59E0B',
+        'coral-red': '#EF4444',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#001D31',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#94A3B8',
+        'outline-variant': '#E2E8F0',
+        'success': '#006C49',
+        'on-success': '#FFFFFF',
+        'success-container': '#BEFFDB',
+        'on-success-container': '#002113',
+        'warning': '#855300',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#2A1700',
+        'error': '#B91A24',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto relative flex flex-col justify-end bg-background overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Background POS Screen Preview (Dimmed) -->
+    <div aria-hidden="true" class="absolute inset-0 flex flex-col justify-between p-page-margin pointer-events-none select-none">
+      <div class="flex items-center justify-between py-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary-container"></div>
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-title-lg text-on-surface">Loket Tiket</span>
+            <span class="font-label text-label-md text-on-surface-variant">Sabtu, Akhir Pekan</span>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Online</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-gutter-md my-auto opacity-60">
+        <div class="h-36 rounded-lg bg-primary-container border border-deep-ocean-blue"></div>
+        <div class="h-36 rounded-lg bg-surface border border-outline-variant"></div>
+        <div class="h-36 rounded-lg bg-primary-container border border-deep-ocean-blue"></div>
+        <div class="h-36 rounded-lg bg-surface border border-outline-variant"></div>
+      </div>
+
+      <div class="h-16 rounded-lg bg-surface border border-outline-variant"></div>
+    </div>
+
+    <!-- Dimmed Dark Backdrop -->
+    <div aria-hidden="true" class="absolute inset-0 bg-on-background/60 z-10"></div>
+
+    <!-- Bottom Sheet Modal -->
+    <section role="dialog" aria-modal="true" aria-labelledby="modal-title" class="relative z-20 w-full bg-surface text-on-surface rounded-t-3xl shadow-xl px-page-margin pt-gutter-md pb-gutter-xl flex flex-col gap-gutter-md">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1.5 rounded-full bg-surface-container-high mx-auto" aria-hidden="true"></div>
+
+      <!-- 1. Header -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <h1 id="modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+          Transfer Bank
+        </h1>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tutup pembayaran transfer bank" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- 2. Amount Display -->
+      <div class="flex flex-col items-center text-center gap-1">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total yang harus ditransfer</span>
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface font-bold tabular-nums">Rp 35.000</span>
+          <button type="button" onclick="copyText(&#39;35000&#39;, &#39;Nominal disalin&#39;)" aria-label="Salin nominal transfer" class="inline-flex items-center gap-1 min-h-8 px-2.5 py-1 rounded-DEFAULT bg-surface-container text-primary hover:bg-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Salin</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Bank Selector -->
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pilih Bank Tujuan</span>
+        <div role="tablist" aria-label="Pilih Bank Tujuan" class="grid grid-cols-4 gap-gutter-xs">
+          <button role="tab" id="bank-tab-bri" aria-selected="true" onclick="selectBank(&#39;bri&#39;)" class="bank-tab min-h-11 px-2 py-2 rounded-md bg-primary-container text-on-primary-container border border-deep-ocean-blue transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">BRI</span>
+          </button>
+          <button role="tab" id="bank-tab-bca" aria-selected="false" onclick="selectBank(&#39;bca&#39;)" class="bank-tab min-h-11 px-2 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">BCA</span>
+          </button>
+          <button role="tab" id="bank-tab-mandiri" aria-selected="false" onclick="selectBank(&#39;mandiri&#39;)" class="bank-tab min-h-11 px-2 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Mandiri</span>
+          </button>
+          <button role="tab" id="bank-tab-jatim" aria-selected="false" onclick="selectBank(&#39;jatim&#39;)" class="bank-tab min-h-11 px-2 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">B. Jatim</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Bank Account Details Card -->
+      <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance</span>
+            </div>
+            <div class="flex flex-col">
+              <span id="bank-name" data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Bank BRI</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Rekening Resmi Wisata</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Kode: <span id="bank-code">002</span></span>
+          </span>
+        </div>
+
+        <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Nomor Rekening</span>
+            <span id="bank-rek" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface font-bold tabular-nums">0051-0100-4829-534</span>
+          </div>
+          <button type="button" onclick="copyCurrentRek()" class="inline-flex items-center gap-1.5 min-h-10 px-3 py-2 rounded-md bg-primary-container text-on-primary-container hover:bg-surface-container-high transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Salin</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between text-on-surface-variant">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Atas Nama</span>
+          <span id="bank-holder" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Pokdarwis Pantai Wedi Awu</span>
+        </div>
+      </div>
+
+      <!-- Copy Feedback / Bukti Transfer Upload -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <label class="flex-1 cursor-pointer inline-flex items-center justify-center gap-2 min-h-11 px-3 py-2 rounded-md bg-surface-container-low border border-dashed border-outline text-on-surface-variant hover:border-deep-ocean-blue hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+          <span id="tf-proof-label" data-design-text-token="label-md" class="font-label text-label-md">Lampirkan Bukti Transfer (Opsional)</span>
+          <input type="file" accept="image/*" class="sr-only" onchange="handleProofFile(event)">
+        </label>
+      </div>
+
+      <!-- 5. Status Indicator -->
+      <div class="flex justify-center">
+        <span id="tf-status-badge" role="status" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-warning-container text-on-warning-container">
+          <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">schedule</span>
+          <span id="tf-status-text" data-design-text-token="label-md" class="font-label text-label-md">Menunggu konfirmasi transfer pengunjung...</span>
+        </span>
+      </div>
+
+      <!-- 6. Footer Actions -->
+      <footer class="flex flex-col gap-gutter-sm">
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="confirmTransfer()" class="inline-flex items-center justify-center gap-2 min-h-12 w-full px-5 py-3 rounded-md bg-success text-on-success font-label hover:bg-on-success-container active:scale-[0.98] transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Konfirmasi Sudah Ditransfer</span>
+        </button>
+
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center min-h-11 w-full px-5 py-2.5 rounded-md bg-surface text-on-surface border border-outline-variant font-label hover:bg-surface-container active:scale-[0.98] transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Ganti ke Tunai / QRIS</span>
+        </button>
+      </footer>
+    </section>
+
+  </div>
+
+  <script>
+    const bankData = {
+      bri: { name: 'Bank BRI', code: '002', rek: '0051-0100-4829-534', raw: '005101004829534', holder: 'Pokdarwis Pantai Wedi Awu' },
+      bca: { name: 'Bank BCA', code: '014', rek: '315-088-4921', raw: '3150884921', holder: 'Pokdarwis Pantai Wedi Awu' },
+      mandiri: { name: 'Bank Mandiri', code: '008', rek: '144-00-2094812-7', raw: '1440020948127', holder: 'BUMDes Tirta Wedi Awu' },
+      jatim: { name: 'Bank Jatim', code: '114', rek: '004-298104-2', raw: '0042981042', holder: 'Kas Desa Wisata Wedi Awu' }
+    };
+    let activeBank = 'bri';
+
+    function selectBank(key) {
+      activeBank = key;
+      document.querySelectorAll('.bank-tab').forEach(btn => {
+        const isSelected = btn.id === 'bank-tab-' + key;
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        btn.className = isSelected
+          ? 'bank-tab min-h-11 px-2 py-2 rounded-md bg-primary-container text-on-primary-container border border-deep-ocean-blue transition-colors duration-state-change'
+          : 'bank-tab min-h-11 px-2 py-2 rounded-md bg-surface text-on-surface-variant border border-outline-variant hover:border-deep-ocean-blue transition-colors duration-state-change';
+      });
+      const b = bankData[key];
+      document.getElementById('bank-name').textContent = b.name;
+      document.getElementById('bank-code').textContent = b.code;
+      document.getElementById('bank-rek').textContent = b.rek;
+      document.getElementById('bank-holder').textContent = b.holder;
+    }
+
+    function copyText(val, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+      const badge = document.getElementById('tf-status-badge');
+      const txt = document.getElementById('tf-status-text');
+      badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container';
+      txt.textContent = label + ': ' + val;
+    }
+
+    function copyCurrentRek() {
+      copyText(bankData[activeBank].raw, 'Nomor rekening disalin');
+    }
+
+    function handleProofFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      document.getElementById('tf-proof-label').textContent = 'Bukti terlampir: ' + file.name;
+    }
+
+    function confirmTransfer() {
+      const badge = document.getElementById('tf-status-badge');
+      const txt = document.getElementById('tf-status-text');
+      badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-success-container text-on-success-container';
+      txt.textContent = 'Transfer bank terverifikasi & transaksi dicatat!';
+    }
+  </script>
+
+
+</body></html>

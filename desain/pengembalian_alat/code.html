@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengembalian Alat — Wedi Awu SIM</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-ocean-blue': '#0284C7',
+        'coastal-teal': '#0D9488',
+        'emerald-green': '#10B981',
+        'warm-amber': '#F59E0B',
+        'coral-red': '#EF4444',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#001D31',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#94A3B8',
+        'outline-variant': '#E2E8F0',
+        'success': '#006C49',
+        'on-success': '#FFFFFF',
+        'success-container': '#BEFFDB',
+        'on-success-container': '#002113',
+        'warning': '#855300',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#2A1700',
+        'error': '#B91A24',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto relative flex flex-col justify-end bg-background overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Background Screen Preview (Dimmed) -->
+    <div aria-hidden="true" class="absolute inset-0 flex flex-col justify-between p-page-margin pointer-events-none select-none">
+      <div class="flex items-center justify-between py-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-primary-container"></div>
+          <div class="flex flex-col gap-1">
+            <span class="font-headline text-title-lg text-on-surface">Wedi Awu SIM</span>
+            <span class="font-label text-label-md text-on-surface-variant">Sewa Aktif</span>
+          </div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Online</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-md my-auto opacity-60">
+        <div class="h-28 rounded-lg bg-surface border border-outline-variant"></div>
+        <div class="h-28 rounded-lg bg-surface border border-outline-variant"></div>
+        <div class="h-28 rounded-lg bg-surface border border-outline-variant"></div>
+      </div>
+
+      <div class="h-16 rounded-lg bg-surface border border-outline-variant"></div>
+    </div>
+
+    <!-- Dimmed Dark Backdrop -->
+    <div aria-hidden="true" class="absolute inset-0 bg-on-background/60 z-10"></div>
+
+    <!-- Bottom Sheet Modal -->
+    <section role="dialog" aria-modal="true" aria-labelledby="modal-title" class="relative z-20 w-full bg-surface text-on-surface rounded-t-3xl shadow-xl px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Drag Handle -->
+      <div class="w-10 h-1.5 rounded-full bg-surface-container-high mx-auto" aria-hidden="true"></div>
+
+      <!-- 1. Header -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <h1 id="modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+          Pengembalian Alat
+        </h1>
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Tutup pengembalian alat" class="inline-flex items-center justify-center w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- 2. Rental Info Card -->
+      <div class="bg-background border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Papan Surfing (Unit #04)</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Penyewa: Andi Pratama</p>
+          </div>
+          <span class="material-symbols-outlined text-coastal-teal text-headline-md shrink-0" aria-hidden="true">surfing</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Mulai: 09:00</span>
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">arrow_forward</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">Batas: 11:00</span>
+        </div>
+      </div>
+
+      <!-- 3. Overtime Alert Box -->
+      <div role="alert" class="bg-error-container border border-coral-red/40 rounded-lg p-gutter-md flex items-start gap-gutter-md">
+        <span class="material-symbols-outlined text-headline-md text-error shrink-0" aria-hidden="true">warning</span>
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-error-container">Terlambat 45 Menit</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-error-container tabular-nums">Denda keterlambatan otomatis: Rp 25.000</span>
+        </div>
+      </div>
+
+      <!-- 4. Item Condition Selector -->
+      <div class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Kondisi Barang Saat Kembali</span>
+        <div class="grid grid-cols-3 gap-gutter-xs" role="radiogroup" aria-label="Kondisi Barang Saat Kembali">
+          <button type="button" role="radio" aria-checked="true" onclick="selectCondition(this)" class="cond-chip min-h-11 px-2 py-2 rounded-full bg-success-container text-on-success-container border border-emerald-green transition-colors duration-state-change flex items-center justify-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Baik / Aman</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" onclick="selectCondition(this)" class="cond-chip min-h-11 px-2 py-2 rounded-full bg-surface text-on-surface border border-outline-variant hover:border-deep-ocean-blue transition-colors duration-state-change flex items-center justify-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Rusak Ringan</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" onclick="selectCondition(this)" class="cond-chip min-h-11 px-2 py-2 rounded-full bg-surface text-on-surface border border-outline-variant hover:border-deep-ocean-blue transition-colors duration-state-change flex items-center justify-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Hilang</span>
+          </button>
+        </div>
+
+        <!-- Optional Extra Fee Input -->
+        <label class="flex flex-col gap-1.5 w-full pt-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Biaya Tambahan / Kerusakan (Opsional)</span>
+          <input id="extra-fee-input" type="text" inputmode="numeric" value="Rp 0" oninput="recalcTotal(this.value)" class="min-h-11 w-full rounded-md bg-surface text-on-surface border border-outline-variant px-3.5 py-2 font-body text-body-md font-semibold tabular-nums focus:border-deep-ocean-blue focus:ring-2 focus:ring-primary-container focus:outline-none transition-colors duration-state-change">
+        </label>
+      </div>
+
+      <!-- 5. Deposit Checklist -->
+      <label class="bg-primary-container border border-deep-ocean-blue/40 rounded-lg p-gutter-md flex items-center gap-gutter-md cursor-pointer">
+        <input type="checkbox" checked class="w-5 h-5 rounded-sm border-deep-ocean-blue text-primary focus:ring-deep-ocean-blue shrink-0">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container">
+          Jaminan KTP/SIM sudah dikembalikan ke penyewa
+        </span>
+      </label>
+
+      <!-- 6. Summary & Action -->
+      <footer class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Total Denda / Tambahan:</span>
+          <span id="total-fine" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface font-bold tabular-nums">Rp 25.000</span>
+        </div>
+
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-12 w-full px-5 py-3 rounded-md bg-primary text-on-primary font-label hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Terima Alat &amp; Selesaikan</span>
+        </button>
+      </footer>
+    </section>
+
+  </div>
+
+  <script>
+    const baseOvertimeFine = 25000;
+
+    function formatRupiah(amount) {
+      return 'Rp ' + amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function selectCondition(btn) {
+      document.querySelectorAll('.cond-chip').forEach(chip => {
+        chip.setAttribute('aria-checked', 'false');
+        chip.classList.remove('bg-success-container', 'text-on-success-container', 'border-emerald-green', 'bg-warning-container', 'text-on-warning-container', 'border-warm-amber', 'bg-error-container', 'text-on-error-container', 'border-coral-red');
+        chip.classList.add('bg-surface', 'text-on-surface', 'border-outline-variant');
+      });
+
+      btn.setAttribute('aria-checked', 'true');
+      btn.classList.remove('bg-surface', 'text-on-surface', 'border-outline-variant');
+
+      const label = btn.textContent.trim();
+      if (label === 'Baik / Aman') {
+        btn.classList.add('bg-success-container', 'text-on-success-container', 'border-emerald-green');
+      } else if (label === 'Rusak Ringan') {
+        btn.classList.add('bg-warning-container', 'text-on-warning-container', 'border-warm-amber');
+      } else {
+        btn.classList.add('bg-error-container', 'text-on-error-container', 'border-coral-red');
+      }
+    }
+
+    function recalcTotal(val) {
+      const extra = parseInt(val.replace(/\D/g, ''), 10) || 0;
+      document.getElementById('total-fine').textContent = formatRupiah(baseOvertimeFine + extra);
+    }
+  </script>
+
+
+</body></html>

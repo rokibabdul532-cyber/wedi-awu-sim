@@ -1,0 +1,610 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasir &amp; Sewa Perlengkapan — Wedi Awu SIM</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-ocean-blue': '#0284C7',
+        'coastal-teal': '#0D9488',
+        'emerald-green': '#10B981',
+        'warm-amber': '#F59E0B',
+        'coral-red': '#EF4444',
+        'primary': '#006398',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E7F2FF',
+        'on-primary-container': '#001D31',
+        'secondary': '#006A61',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#B3FFF3',
+        'on-secondary-container': '#00201D',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#94A3B8',
+        'outline-variant': '#E2E8F0',
+        'success': '#006C49',
+        'on-success': '#FFFFFF',
+        'success-container': '#BEFFDB',
+        'on-success-container': '#002113',
+        'warning': '#855300',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#2A1700',
+        'error': '#B91A24',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEB',
+        'on-error-container': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-background pb-36" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header Operasional -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <div class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">waves</span>
+        </div>
+        <div class="min-w-0">
+          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface leading-tight">Wedi Awu SIM</h1>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Kasir Pantai · Shift Pagi</p>
+        </div>
+      </div>
+
+      <!-- COMPONENT: badge-success -->
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container text-on-success-container shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Online</span>
+      </span>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Ringkasan Shift (2 Kolom) -->
+      <section aria-label="Ringkasan Shift" class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface text-on-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pemasukan</h2>
+            <span class="material-symbols-outlined text-coastal-teal text-title-lg" aria-hidden="true">payments</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface font-bold tabular-nums">Rp 2.450.000</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">18 transaksi lunas</p>
+          </div>
+        </article>
+
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface text-on-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-xs">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Unit Disewa</h2>
+            <span class="material-symbols-outlined text-deep-ocean-blue text-title-lg" aria-hidden="true">surfing</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface font-bold tabular-nums">8 / 24</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-error tabular-nums">2 terlambat kembali</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Tab Mode Operasional -->
+      <!-- COMPONENT: tabs-with-icon -->
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="flex flex-col gap-gutter-lg">
+        <div role="tablist" aria-label="Mode Operasional Kasir" class="grid grid-cols-2 p-1 rounded-md bg-surface-container border border-outline-variant gap-1">
+          <button role="tab" id="tab-katalog" aria-selected="true" aria-controls="panel-katalog" tabindex="0" onclick="switchTab(&#39;katalog&#39;)" class="inline-flex items-center justify-center gap-2 min-h-11 px-3 py-2 rounded-DEFAULT bg-surface text-primary shadow-sm font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">surfing</span>
+            <span data-design-text-token="label-lg">Katalog Sewa</span>
+          </button>
+          <button role="tab" id="tab-aktif" aria-selected="false" aria-controls="panel-aktif" tabindex="-1" onclick="switchTab(&#39;aktif&#39;)" class="inline-flex items-center justify-center gap-2 min-h-11 px-3 py-2 rounded-DEFAULT text-on-surface-variant hover:text-on-surface font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">timer</span>
+            <span data-design-text-token="label-lg">Sewa Aktif</span>
+            <span class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-warning-container text-on-warning-container font-bold tabular-nums text-label-sm">8</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: Katalog Sewa -->
+        <div role="tabpanel" id="panel-katalog" aria-labelledby="tab-katalog" tabindex="0" class="flex flex-col gap-gutter-lg">
+          <!-- Pencarian -->
+          <!-- COMPONENT: input-field-icon -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 w-full">
+            <span data-design-text-token="label-md" class="sr-only font-label text-label-md">Cari Perlengkapan</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-title-lg pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-input" type="search" placeholder="Cari papan selancar, gazebo, payung..." oninput="filterItems(this.value)" class="min-h-11 w-full rounded-md bg-surface text-on-surface border border-outline-variant pl-11 pr-4 py-2.5 text-body-md placeholder:text-on-surface-variant focus:border-deep-ocean-blue focus:ring-2 focus:ring-primary-container focus:outline-none transition-colors duration-state-change">
+            </div>
+          </label>
+
+          <!-- Filter Kategori -->
+          <div class="flex items-center gap-gutter-sm overflow-x-auto pb-1" role="group" aria-label="Filter kategori">
+            <button type="button" onclick="selectCategory(this, &#39;semua&#39;)" class="cat-chip min-h-9 px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md shrink-0 transition-colors duration-state-change">Semua</button>
+            <button type="button" onclick="selectCategory(this, &#39;selancar&#39;)" class="cat-chip min-h-9 px-3.5 py-1.5 rounded-full bg-surface text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0 hover:border-deep-ocean-blue transition-colors duration-state-change">Selancar</button>
+            <button type="button" onclick="selectCategory(this, &#39;gazebo&#39;)" class="cat-chip min-h-9 px-3.5 py-1.5 rounded-full bg-surface text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0 hover:border-deep-ocean-blue transition-colors duration-state-change">Gazebo &amp; Payung</button>
+            <button type="button" onclick="selectCategory(this, &#39;snorkeling&#39;)" class="cat-chip min-h-9 px-3.5 py-1.5 rounded-full bg-surface text-on-surface-variant border border-outline-variant font-label text-label-md shrink-0 hover:border-deep-ocean-blue transition-colors duration-state-change">Snorkeling</button>
+          </div>
+
+          <!-- Daftar Perlengkapan -->
+          <div id="catalog-list" class="flex flex-col gap-gutter-md">
+
+            <!-- Item 1 -->
+            <!-- COMPONENT: card-action -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="selancar" class="catalog-item bg-surface text-on-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Papan Selancar 7&#39;2&#34; Funboard</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Unit #SB-04 · Durasi 2 Jam</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Tersedia</span>
+                </span>
+              </header>
+              <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                <div class="flex items-baseline gap-1">
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface font-bold tabular-nums">Rp 150.000</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">/ sesi</span>
+                </div>
+                <button type="button" onclick="addToCart(&#39;Papan Selancar 7\&#39;2&#34;&#39;, 150000)" class="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary font-label hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-lg">Tambah</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Item 2 -->
+            <!-- COMPONENT: card-action -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="gazebo" class="catalog-item bg-surface text-on-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Gazebo Pantai Pandan #03</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Kapasitas 6 Orang · Seharian</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Tersedia</span>
+                </span>
+              </header>
+              <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                <div class="flex items-baseline gap-1">
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface font-bold tabular-nums">Rp 200.000</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">/ hari</span>
+                </div>
+                <button type="button" onclick="addToCart(&#39;Gazebo Pantai Pandan #03&#39;, 200000)" class="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary font-label hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-lg">Tambah</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Item 3 -->
+            <!-- COMPONENT: card-action -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="gazebo" class="catalog-item bg-surface text-on-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Payung Pantai &amp; 2 Kursi</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Set #PY-08 · Sisa 2 unit</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-warm-amber" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Disewa 3/5</span>
+                </span>
+              </header>
+              <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                <div class="flex items-baseline gap-1">
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface font-bold tabular-nums">Rp 75.000</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">/ hari</span>
+                </div>
+                <button type="button" onclick="addToCart(&#39;Payung Pantai &amp; 2 Kursi&#39;, 75000)" class="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary font-label hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-lg">Tambah</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Item 4 -->
+            <!-- COMPONENT: card-action -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="snorkeling" class="catalog-item bg-surface text-on-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <header class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Paket Snorkeling Lengkap</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Masker, Fin &amp; Pelampung · 3 Jam</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container shrink-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Tersedia</span>
+                </span>
+              </header>
+              <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+                <div class="flex items-baseline gap-1">
+                  <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface font-bold tabular-nums">Rp 85.000</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">/ sesi</span>
+                </div>
+                <button type="button" onclick="addToCart(&#39;Paket Snorkeling Lengkap&#39;, 85000)" class="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary font-label hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-lg">Tambah</span>
+                </button>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Panel 2: Sewa Aktif -->
+        <div role="tabpanel" id="panel-aktif" aria-labelledby="tab-aktif" tabindex="0" hidden class="flex flex-col gap-gutter-md">
+          <!-- Sewa Terlambat -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Budi Santoso</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Papan Selancar #SB-02 · Mulai 08:30</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container shrink-0">
+                <span class="w-2 h-2 rounded-full bg-coral-red" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm font-bold tabular-nums">Terlambat 18 mnt</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface font-bold tabular-nums">Rp 150.000</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-error">+ Denda Rp 25.000</span>
+              </div>
+              <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-md bg-error text-on-error font-label transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Selesaikan &amp; Denda</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Sewa Berjalan Lunas -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sari Wulandari</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Gazebo Pantai #01 · Sisa 01:42:15</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container shrink-0">
+                <span class="w-2 h-2 rounded-full bg-warm-amber" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Disewa</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface font-bold tabular-nums">Rp 200.000</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Lunas · QRIS</span>
+              </div>
+              <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-md bg-surface text-primary border border-outline-variant font-label hover:bg-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Kembalikan Unit</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Sewa Menunggu Bayar -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface border border-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Rizky Pratama</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Paket Snorkeling x2 · Sisa 00:54:10</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container shrink-0">
+                <span class="w-2 h-2 rounded-full bg-warm-amber" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Menunggu Bayar</span>
+              </span>
+            </header>
+            <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+              <div class="flex flex-col">
+                <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface font-bold tabular-nums">Rp 170.000</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Bayar saat kembali</span>
+              </div>
+              <button type="button" class="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary font-label hover:bg-on-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Terima Bayar</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bilah Ringkasan Keranjang & Navigasi Bawah -->
+    <div class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-surface border-t border-outline-variant shadow-sm">
+      <!-- Ringkasan Keranjang Kasir -->
+      <div class="px-page-margin py-gutter-md bg-primary-container border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col min-w-0">
+          <span id="cart-count" data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container tabular-nums">2 Item Dipilih</span>
+          <span id="cart-total" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-primary-container font-bold tabular-nums">Rp 350.000</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button type="button" onclick="openCartEditor()" class="inline-flex items-center justify-center gap-1 min-h-11 px-3 py-2 rounded-md bg-surface text-primary border border-deep-ocean-blue font-label hover:bg-surface-container active:scale-[0.98] transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Edit</span>
+          </button>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2.5 rounded-md bg-primary text-on-primary font-label hover:bg-on-primary-container active:scale-[0.98] transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Bayar</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Bawah -->
+      <nav aria-label="Navigasi Utama" class="grid grid-cols-4 px-gutter-sm py-gutter-sm bg-surface">
+        <a href="#kasir" aria-current="page" class="flex flex-col items-center justify-center gap-1 min-h-11 py-1 text-primary font-label">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">point_of_sale</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Kasir</span>
+        </a>
+        <a href="#tiket" class="flex flex-col items-center justify-center gap-1 min-h-11 py-1 text-on-surface-variant hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">confirmation_number</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Tiket</span>
+        </a>
+        <a href="#keuangan" class="flex flex-col items-center justify-center gap-1 min-h-11 py-1 text-on-surface-variant hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">account_balance_wallet</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Keuangan</span>
+        </a>
+        <a href="#inventaris" class="flex flex-col items-center justify-center gap-1 min-h-11 py-1 text-on-surface-variant hover:text-on-surface font-label transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Inventaris</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Modal Edit Orderan Keranjang -->
+    <div id="cart-editor-sheet" hidden class="fixed inset-0 z-40 bg-on-background/50 flex items-end justify-center">
+      <section role="dialog" aria-modal="true" aria-labelledby="cart-editor-title" class="w-full max-w-md bg-surface text-on-surface rounded-t-3xl shadow-xl px-page-margin pt-gutter-md pb-gutter-xl flex flex-col gap-gutter-md">
+        <div class="w-10 h-1.5 rounded-full bg-surface-container-high mx-auto" aria-hidden="true"></div>
+        <header class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col">
+            <h2 id="cart-editor-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Edit Orderan Sewa</h2>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Ubah jumlah atau hapus item jika terjadi kesalahan input</p>
+          </div>
+          <button type="button" onclick="closeCartEditor()" aria-label="Tutup edit orderan" class="w-11 h-11 rounded-md flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div id="cart-editor-items" class="flex flex-col gap-gutter-sm"></div>
+
+        <div class="bg-surface-container-low border border-outline-variant rounded-md px-gutter-md py-gutter-sm flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Orderan</span>
+          <span id="cart-editor-total" data-design-text-token="title-lg" class="font-headline text-title-lg text-primary font-bold tabular-nums">Rp 350.000</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="clearCart()" class="min-h-11 px-4 py-2 rounded-md bg-error-container text-on-error-container font-label text-label-md">
+            Kosongkan
+          </button>
+          <button type="button" onclick="closeCartEditor()" class="flex-1 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-lg">
+            Simpan Perubahan
+          </button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    let cartItems = [
+      { name: "Papan Selancar 7'2\"", price: 150000, qty: 1 },
+      { name: "Gazebo Pantai Pandan #03", price: 200000, qty: 1 }
+    ];
+
+    function formatRupiah(amount) {
+      return 'Rp ' + amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function syncCartSummary() {
+      const totalCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
+      const totalRp = cartItems.reduce((sum, item) => sum + item.qty * item.price, 0);
+      document.getElementById('cart-count').textContent = totalCount + ' Item Dipilih';
+      document.getElementById('cart-total').textContent = formatRupiah(totalRp);
+      const editorTotal = document.getElementById('cart-editor-total');
+      if (editorTotal) editorTotal.textContent = formatRupiah(totalRp);
+    }
+
+    function addToCart(name, price) {
+      const existing = cartItems.find(i => i.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cartItems.push({ name, price, qty: 1 });
+      }
+      syncCartSummary();
+    }
+
+    function renderCartEditor() {
+      const container = document.getElementById('cart-editor-items');
+      if (cartItems.length === 0) {
+        container.innerHTML = '<div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md text-center font-body text-body-md text-on-surface-variant">Belum ada item di orderan.</div>';
+        syncCartSummary();
+        return;
+      }
+      container.innerHTML = cartItems.map((item, idx) => `
+        <div class="rounded-md bg-surface-container-low border border-outline-variant p-gutter-sm flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-surface truncate">${item.name}</span>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">${formatRupiah(item.price)} / item</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="updateCartItem(${idx}, -1)" aria-label="Kurangi jumlah" class="w-9 h-9 rounded-full bg-surface border border-outline-variant text-on-surface font-bold">-</button>
+            <span class="min-w-6 text-center font-headline text-title-md text-on-surface font-bold tabular-nums">${item.qty}</span>
+            <button type="button" onclick="updateCartItem(${idx}, 1)" aria-label="Tambah jumlah" class="w-9 h-9 rounded-full bg-surface border border-deep-ocean-blue text-primary font-bold">+</button>
+            <button type="button" onclick="removeCartItem(${idx})" aria-label="Hapus item" class="w-9 h-9 rounded-md bg-error-container text-on-error-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      syncCartSummary();
+    }
+
+    function updateCartItem(idx, delta) {
+      cartItems[idx].qty += delta;
+      if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1);
+      renderCartEditor();
+    }
+
+    function removeCartItem(idx) {
+      cartItems.splice(idx, 1);
+      renderCartEditor();
+    }
+
+    function clearCart() {
+      cartItems = [];
+      renderCartEditor();
+    }
+
+    function openCartEditor() {
+      renderCartEditor();
+      document.getElementById('cart-editor-sheet').hidden = false;
+    }
+
+    function closeCartEditor() {
+      document.getElementById('cart-editor-sheet').hidden = true;
+    }
+
+    function switchTab(tabName) {
+      const tabKatalog = document.getElementById('tab-katalog');
+      const tabAktif = document.getElementById('tab-aktif');
+      const panelKatalog = document.getElementById('panel-katalog');
+      const panelAktif = document.getElementById('panel-aktif');
+
+      if (tabName === 'katalog') {
+        tabKatalog.setAttribute('aria-selected', 'true');
+        tabKatalog.setAttribute('tabindex', '0');
+        tabKatalog.classList.add('bg-surface', 'text-primary', 'shadow-sm');
+        tabKatalog.classList.remove('text-on-surface-variant');
+
+        tabAktif.setAttribute('aria-selected', 'false');
+        tabAktif.setAttribute('tabindex', '-1');
+        tabAktif.classList.remove('bg-surface', 'text-primary', 'shadow-sm');
+        tabAktif.classList.add('text-on-surface-variant');
+
+        panelKatalog.hidden = false;
+        panelAktif.hidden = true;
+      } else {
+        tabAktif.setAttribute('aria-selected', 'true');
+        tabAktif.setAttribute('tabindex', '0');
+        tabAktif.classList.add('bg-surface', 'text-primary', 'shadow-sm');
+        tabAktif.classList.remove('text-on-surface-variant');
+
+        tabKatalog.setAttribute('aria-selected', 'false');
+        tabKatalog.setAttribute('tabindex', '-1');
+        tabKatalog.classList.remove('bg-surface', 'text-primary', 'shadow-sm');
+        tabKatalog.classList.add('text-on-surface-variant');
+
+        panelAktif.hidden = false;
+        panelKatalog.hidden = true;
+      }
+    }
+
+    function selectCategory(btn, category) {
+      document.querySelectorAll('.cat-chip').forEach(chip => {
+        chip.classList.remove('bg-primary', 'text-on-primary');
+        chip.classList.add('bg-surface', 'text-on-surface-variant', 'border', 'border-outline-variant');
+      });
+      btn.classList.add('bg-primary', 'text-on-primary');
+      btn.classList.remove('bg-surface', 'text-on-surface-variant', 'border', 'border-outline-variant');
+
+      document.querySelectorAll('.catalog-item').forEach(item => {
+        if (category === 'semua' || item.dataset.category === category) {
+          item.hidden = false;
+        } else {
+          item.hidden = true;
+        }
+      });
+    }
+
+    function filterItems(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.catalog-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.hidden = q !== '' && !text.includes(q);
+      });
+    }
+  </script>
+
+
+</body></html>
