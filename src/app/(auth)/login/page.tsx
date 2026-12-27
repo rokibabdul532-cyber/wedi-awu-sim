@@ -87,8 +87,9 @@ export default function LoginPage() {
             Sistem Informasi Terpadu Pantai Wedi Awu
           </h1>
           <p className="text-base leading-relaxed text-white/85">
-            Kelola loket tiket, penyewaan perlengkapan, keuangan kas, dan
-            laporan bagi hasil desa dalam satu pintu website.
+            Kelola loket penitipan kendaraan, fasilitas MCK, penyewaan
+            perlengkapan, keuangan kas, dan laporan bagi hasil desa dalam satu
+            pintu website.
           </p>
         </div>
 

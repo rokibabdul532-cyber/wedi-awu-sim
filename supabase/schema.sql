@@ -294,7 +294,7 @@ CREATE POLICY "Kasir dapat mencatat pemasukan harian tiket dan sewa"
   WITH CHECK (
     public.get_current_user_role() = 'kasir'
     AND type = 'income'
-    AND category IN ('Tiket', 'Parkir', 'Sewa Alat', 'Denda Sewa')
+    AND category IN ('Penitipan', 'Fasilitas MCK', 'Sewa Alat', 'Denda Sewa')
   );
 
 -- 6. Kebijakan RLS: EMPLOYEES_PAYROLL (Khusus Admin)
@@ -312,13 +312,6 @@ CREATE POLICY "Hanya admin yang mengakses village_revenues"
   WITH CHECK (public.get_current_user_role() = 'admin');
 
 -- ============================================================================
--- DATA AWAL KATALOG PERLENGKAPAN PANTAI WEDI AWU
+-- Katalog alat sewa dapat ditambahkan langsung oleh Admin melalui menu
+-- Penyewaan Jasa -> "+ Tambah Alat" di website Wedi Awu SIM.
 -- ============================================================================
-INSERT INTO public.services (code, name, category, description, unit_label, default_duration_hours, price, late_fee_per_hour, total_stock, available_stock, is_active)
-VALUES
-  ('SB-04', 'Papan Surfing 7''2" Funboard', 'Selancar', 'Unit funboard stabil + leash & wax.', 'per 2 jam', 2, 150000, 25000, 8, 5, TRUE),
-  ('SN-02', 'Alat Snorkeling Lengkap', 'Snorkeling', 'Masker anti-fog, snorkel, fin, dan pelampung keselamatan.', 'per 3 jam', 3, 85000, 15000, 10, 7, TRUE),
-  ('GZ-03', 'Gazebo Pantai Pandan', 'Gazebo', 'Kapasitas 6 orang, teduh menghadap langsung ke teluk pantai.', 'per hari', 8, 200000, 30000, 6, 4, TRUE),
-  ('TC-01', 'Tenda Camping Dome 4P', 'Camping', 'Kapasitas 4 orang lengkap dengan matras dan lampu tenda.', 'per malam', 12, 120000, 20000, 5, 2, TRUE),
-  ('PY-08', 'Payung Pantai & 2 Kursi', 'Gazebo', 'Set payung kanvas besar dan 2 kursi lipat santai tepi pantai.', 'per paket', 6, 65000, 10000, 5, 0, TRUE)
-ON CONFLICT (code) DO NOTHING;

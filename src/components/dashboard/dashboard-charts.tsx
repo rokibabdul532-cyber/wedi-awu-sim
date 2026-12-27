@@ -36,7 +36,7 @@ export function DashboardCharts({
               Tren Kunjungan (7 Hari Terakhir)
             </CardTitle>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Hari biasa ~150–200 orang • Lonjakan akhir pekan ~800–940 orang
+              Rekap total penumpang penitipan motor & mobil 7 hari terakhir
             </p>
           </div>
           <span className="rounded-full bg-[#E7F2FF] px-2.5 py-1 text-[11px] font-semibold text-[#006398]">

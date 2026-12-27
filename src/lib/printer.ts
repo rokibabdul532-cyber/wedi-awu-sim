@@ -115,7 +115,7 @@ function openBrowserReceiptWindow(title: string, bodyHtml: string): void {
 }
 
 // ============================================================================
-// 1. STRUK LOKET TIKET & PENITIPAN KENDARAAN
+// 1. STRUK LOKET PENITIPAN KENDARAAN
 // ============================================================================
 function buildEscPosTicketReceipt(order: TicketOrder): string {
   return [
@@ -128,7 +128,9 @@ function buildEscPosTicketReceipt(order: TicketOrder): string {
     `Kasir     : ${order.cashierName}`,
     order.originCity ? `Asal Kota : ${order.originCity}` : "",
     "--------------------------------",
-    order.motorCount > 0 ? `Penitipan Motor x${order.motorCount}` : "",
+    order.motorCount > 0
+      ? `Penitipan Motor x${order.motorCount}${order.motorPassengerCount ? ` (${order.motorPassengerCount} org)` : ""}`
+      : "",
     order.carCount > 0
       ? `Penitipan Mobil x${order.carCount}${order.carPassengerCount ? ` (${order.carPassengerCount} org)` : ""}`
       : "",
@@ -163,7 +165,7 @@ export async function printTicketReceipt(
   const bodyHtml = `
     <div class="center bold" style="font-size:15px;">PANTAI WEDI AWU</div>
     <div class="center">Desa Purwodadi · Kab. Malang</div>
-    <div class="center muted">Wedi Awu SIM · Struk Loket</div>
+    <div class="center muted">Wedi Awu SIM · Struk Penitipan</div>
     <div class="divider"></div>
     <div class="row"><span>No. Struk</span><span class="bold">${order.receiptCode}</span></div>
     <div class="row"><span>Waktu</span><span>${formatDateID(order.createdAt)} ${formatTimeShort(order.createdAt)}</span></div>

@@ -15,7 +15,7 @@ export function showTicketSavedToast(opts: {
           <Printer className="mt-0.5 h-5 w-5 shrink-0 text-[#006C49]" />
           <div>
             <p className="font-display text-sm font-bold text-[#0F172A]">
-              Tiket {opts.receiptCode} Tersimpan
+              Penitipan {opts.receiptCode} Tersimpan
             </p>
             <p className="text-xs text-[#475569] tabular-nums">
               Total {opts.totalFormatted} •{" "}

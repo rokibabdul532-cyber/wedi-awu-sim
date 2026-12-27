@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { toast } from "sonner";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   INITIAL_EMPLOYEES,
@@ -18,15 +19,13 @@ import {
   INITIAL_TRANSACTIONS,
   INITIAL_USERS,
   INITIAL_VILLAGE_DEPOSITS,
-  MONTHLY_CASHFLOW,
-  VISITOR_TREND_7_DAYS,
 } from "@/lib/mock-data";
 import {
   clearRoleCookie,
   normalizeRole,
   setRoleCookie,
 } from "@/lib/rbac";
-import { generateReceiptCode } from "@/lib/utils";
+import { generateReceiptCode, generateUniqueId } from "@/lib/utils";
 import type {
   AppSettings,
   AppUser,
@@ -34,6 +33,8 @@ import type {
   CashTransaction,
   DailyVisitorPoint,
   EmployeePayroll,
+  FacilityType,
+  FacilityUsageRecord,
   MonthlyCashPoint,
   PaymentMethod,
   RentalRecord,
@@ -45,11 +46,12 @@ import type {
   VillageDeposit,
 } from "@/types";
 
-const STORAGE_KEY = "wediawu_sim_web_state_v3";
+const STORAGE_KEY = "wediawu_sim_web_state_prod_v1";
 const SESSION_KEY = "wediawu_sim_web_session_v2";
 
 interface PersistedState {
   tickets: TicketOrder[];
+  facilityUsages: FacilityUsageRecord[];
   services: RentalService[];
   rentals: RentalRecord[];
   transactions: CashTransaction[];
@@ -63,6 +65,7 @@ interface NewTicketInput {
   adultCount: number;
   childCount: number;
   motorCount: number;
+  motorPassengerCount?: number;
   carCount: number;
   carPassengerCount?: number;
   carTotalPrice?: number;
@@ -159,6 +162,7 @@ interface AppContextValue {
   logout: () => Promise<void>;
 
   tickets: TicketOrder[];
+  facilityUsages: FacilityUsageRecord[];
   services: RentalService[];
   rentals: RentalRecord[];
   transactions: CashTransaction[];
@@ -170,6 +174,8 @@ interface AppContextValue {
   monthlyCashflow: MonthlyCashPoint[];
 
   createTicketOrder: (input: NewTicketInput) => Promise<{ order: TicketOrder }>;
+  recordFacilityUsage: (type: FacilityType) => FacilityUsageRecord;
+  undoLastFacilityUsage: (type: FacilityType) => boolean;
   createRental: (input: NewRentalInput) => RentalRecord | null;
   createBulkRental: (
     input: NewBulkRentalInput
@@ -191,6 +197,7 @@ interface AppContextValue {
       "id" | "isActive" | "attendanceToday" | "paymentStatus"
     >
   ) => void;
+  deleteEmployee: (employeeId: string) => void;
   updateAttendance: (employeeId: string, status: AttendanceStatus) => void;
   updateEmployeePayroll: (
     employeeId: string,
@@ -207,6 +214,7 @@ interface AppContextValue {
   addUserAccount: (user: Omit<AppUser, "id">) => void;
   updateUserRole: (userId: string, role: UserRole) => void;
   toggleUserActive: (userId: string) => void;
+  deleteUserAccount: (userId: string) => ActionResult;
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
@@ -214,6 +222,7 @@ const AppContext = createContext<AppContextValue | undefined>(undefined);
 function getDefaultPersistedState(): PersistedState {
   return {
     tickets: INITIAL_TICKETS,
+    facilityUsages: [],
     services: INITIAL_SERVICES,
     rentals: INITIAL_RENTALS,
     transactions: INITIAL_TRANSACTIONS,
@@ -345,6 +354,171 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [supabaseConnected]);
 
+  // Sinkronisasi lintas tab & proteksi akun yang dinonaktifkan/dihapus saat lebih dari 1 akun login
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY && event.newValue) {
+        try {
+          const parsed = JSON.parse(event.newValue) as Partial<PersistedState>;
+          setState((prev) => ({
+            ...prev,
+            ...parsed,
+            users: (parsed.users || prev.users).map((u) => ({
+              ...u,
+              role: normalizeRole(u.role),
+            })),
+            services: (parsed.services || prev.services).map((s) => ({
+              ...s,
+              isActive: s.isActive ?? true,
+            })),
+          }));
+
+          if (currentUser && parsed.users) {
+            const freshMe = parsed.users.find((u) => u.id === currentUser.id);
+            if (!freshMe || !freshMe.isActive) {
+              setCurrentUser(null);
+              clearRoleCookie();
+              localStorage.removeItem(SESSION_KEY);
+              toast.error(
+                "Akun Anda telah dinonaktifkan atau dihapus oleh Admin."
+              );
+            } else if (freshMe.role !== currentUser.role) {
+              const updatedRole = normalizeRole(freshMe.role);
+              const nextMe = { ...currentUser, role: updatedRole };
+              setCurrentUser(nextMe);
+              setRoleCookie(updatedRole);
+              localStorage.setItem(SESSION_KEY, JSON.stringify(nextMe));
+            }
+          }
+        } catch {
+          // Abaikan payload tidak valid
+        }
+      }
+
+      if (event.key === SESSION_KEY) {
+        if (!event.newValue) {
+          setCurrentUser(null);
+          clearRoleCookie();
+        } else {
+          try {
+            const parsedUser = JSON.parse(event.newValue) as AppUser;
+            const normalized: AppUser = {
+              ...parsedUser,
+              role: normalizeRole(parsedUser.role),
+            };
+            setCurrentUser(normalized);
+            setRoleCookie(normalized.role);
+          } catch {
+            // Abaikan
+          }
+        }
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, [currentUser]);
+
+  // Sinkronisasi Realtime lintas perangkat saat Supabase terhubung (multi-akun login bersamaan)
+  useEffect(() => {
+    if (!supabaseConnected) return;
+    const supabase = createClient();
+    let active = true;
+
+    async function pullSharedData() {
+      try {
+        const [svcRes, trxRes] = await Promise.all([
+          supabase
+            .from("services")
+            .select("*")
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("transactions")
+            .select("*")
+            .order("occurred_at", { ascending: false })
+            .limit(150),
+        ]);
+
+        if (!active) return;
+
+        setState((prev) => {
+          const nextServices: RentalService[] =
+            svcRes.data && svcRes.data.length > 0
+              ? svcRes.data.map((row) => ({
+                  id: String(row.id),
+                  code: String(row.code),
+                  name: String(row.name),
+                  category: (row.category || "Lainnya") as ServiceCategory,
+                  description: String(row.description || ""),
+                  unitLabel: String(row.unit_label || "per jam"),
+                  defaultDurationHours: Number(row.default_duration_hours || 2),
+                  price: Number(row.price || 0),
+                  lateFeePerHour: Number(row.late_fee_per_hour || 0),
+                  totalStock: Number(row.total_stock || 0),
+                  availableStock: Number(row.available_stock || 0),
+                  isActive: Boolean(row.is_active ?? true),
+                }))
+              : prev.services;
+
+          const nextTransactions: CashTransaction[] =
+            trxRes.data && trxRes.data.length > 0
+              ? trxRes.data.map((row) => ({
+                  id: String(row.id),
+                  transactionCode: String(row.transaction_code),
+                  type: row.type === "expense" ? "expense" : "income",
+                  category: (row.category ||
+                    "Penitipan") as CashTransaction["category"],
+                  description: String(row.description || ""),
+                  paymentMethod: (row.payment_method || "cash") as PaymentMethod,
+                  amount: Number(row.amount || 0),
+                  receiptPhotoUrl: row.receipt_photo_url
+                    ? String(row.receipt_photo_url)
+                    : undefined,
+                  staffName: String(row.staff_name || "Petugas"),
+                  occurredAt: String(
+                    row.occurred_at || row.created_at || new Date().toISOString()
+                  ),
+                }))
+              : prev.transactions;
+
+          return {
+            ...prev,
+            services: nextServices,
+            transactions: nextTransactions,
+          };
+        });
+      } catch {
+        // Fallback aman ke state lokal jika tabel belum dibuat
+      }
+    }
+
+    void pullSharedData();
+
+    const channel = supabase
+      .channel("wediawu-multiuser-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "services" },
+        () => void pullSharedData()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "transactions" },
+        () => void pullSharedData()
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "rentals" },
+        () => void pullSharedData()
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      void supabase.removeChannel(channel);
+    };
+  }, [supabaseConnected]);
+
   // Simpan perubahan data ke browser
   useEffect(() => {
     if (!hydrated) return;
@@ -457,11 +631,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const t = state.settings.tariffs;
 
       const order: TicketOrder = {
-        id: input.editingOrderId || `tkt-${Date.now()}`,
+        id: input.editingOrderId || generateUniqueId("tkt"),
         receiptCode,
         adultCount: input.adultCount,
         childCount: input.childCount,
         motorCount: input.motorCount,
+        motorPassengerCount: input.motorPassengerCount,
         carCount: input.carCount,
         carPassengerCount: input.carPassengerCount,
         carTotalPrice: input.carTotalPrice,
@@ -513,11 +688,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       const newTrx: CashTransaction = {
-        id: `trx-${Date.now()}`,
+        id: generateUniqueId("trx"),
         transactionCode: `TRX-${receiptCode.replace("#", "")}`,
         type: "income",
-        category:
-          input.adultCount === 0 && input.childCount === 0 ? "Parkir" : "Tiket",
+        category: "Penitipan",
         description: `${receiptCode} · ${input.itemsSummary}${input.originCity ? ` (${input.originCity})` : ""}`,
         paymentMethod: input.paymentMethod,
         amount: input.totalAmount,
@@ -539,6 +713,107 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return { order };
     },
     [currentUser?.fullName, state.settings.tariffs, supabaseConnected]
+  );
+
+  // === FASILITAS MCK (KLIK CEPAT +1 TANPA CETAK STRUK) ===
+  const recordFacilityUsage = useCallback(
+    (type: FacilityType): FacilityUsageRecord => {
+      const t = state.settings.tariffs;
+      const meta: Record<
+        FacilityType,
+        { label: string; price: number; code: string }
+      > = {
+        kencing: {
+          label: "Buang Air Kecil",
+          price: t.toiletSmallPrice,
+          code: "BAK",
+        },
+        bab: {
+          label: "Buang Air Besar",
+          price: t.toiletLargePrice,
+          code: "BAB",
+        },
+        mandi: {
+          label: "Mandi / Bilas",
+          price: t.showerPrice,
+          code: "MND",
+        },
+      };
+
+      const picked = meta[type];
+      const nowIso = new Date().toISOString();
+      const staffName = currentUser?.fullName || "Sari Wulandari";
+      const trxId = generateUniqueId("trx-mck");
+      const trxCode = `MCK-${picked.code}-${Date.now().toString(36).slice(-3).toUpperCase()}${Math.floor(10 + Math.random() * 90)}`;
+
+      const usage: FacilityUsageRecord = {
+        id: generateUniqueId("mck"),
+        transactionId: trxId,
+        type,
+        label: picked.label,
+        unitPrice: picked.price,
+        staffName,
+        createdAt: nowIso,
+      };
+
+      const newTrx: CashTransaction = {
+        id: trxId,
+        transactionCode: trxCode,
+        type: "income",
+        category: "Fasilitas MCK",
+        description: `1x ${picked.label} (Klik Cepat)`,
+        paymentMethod: "cash",
+        amount: picked.price,
+        staffName,
+        occurredAt: nowIso,
+      };
+
+      if (supabaseConnected) {
+        const supabase = createClient();
+        void supabase.from("transactions").insert({
+          transaction_code: trxCode,
+          type: "income",
+          category: "Fasilitas MCK",
+          description: newTrx.description,
+          payment_method: "cash",
+          amount: picked.price,
+          staff_name: staffName,
+          occurred_at: nowIso,
+        });
+      }
+
+      setState((prev) => ({
+        ...prev,
+        facilityUsages: [usage, ...(prev.facilityUsages || [])],
+        transactions: [newTrx, ...prev.transactions],
+      }));
+
+      return usage;
+    },
+    [currentUser?.fullName, state.settings.tariffs, supabaseConnected]
+  );
+
+  const undoLastFacilityUsage = useCallback(
+    (type: FacilityType): boolean => {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const target = (state.facilityUsages || []).find(
+        (u) => u.type === type && u.createdAt.slice(0, 10) === todayKey
+      );
+      if (!target) return false;
+
+      setState((prev) => ({
+        ...prev,
+        facilityUsages: (prev.facilityUsages || []).filter(
+          (u) => u.id !== target.id
+        ),
+        transactions: prev.transactions.filter(
+          (trx) => trx.id !== target.transactionId
+        ),
+      }));
+
+      return true;
+    },
+    [state.facilityUsages]
   );
 
   // === CRUD KATALOG ALAT SEWA (KHUSUS ADMIN) ===
@@ -771,9 +1046,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       const start = new Date();
-      const baseNum = Math.floor(2050 + Math.random() * 7900);
-      const bookingCode = `SW-${baseNum}`;
-      const officerName = currentUser?.fullName || "Sari Wulandari";
+      const bookingCode = `SW-${Date.now().toString(36).slice(-3).toUpperCase()}${Math.floor(10 + Math.random() * 90)}`;
+      const officerName = currentUser?.fullName || "Kasir Loket";
 
       const createdRecords: RentalRecord[] = [];
       const stockReductionMap: Record<string, number> = {};
@@ -826,7 +1100,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       const trx: CashTransaction = {
-        id: `trx-rnt-${Date.now()}`,
+        id: generateUniqueId("trx-rnt"),
         transactionCode: `TRX-${bookingCode}`,
         type: "income",
         category: "Sewa Alat",
@@ -836,6 +1110,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         staffName: officerName,
         occurredAt: start.toISOString(),
       };
+
+      if (supabaseConnected) {
+        const supabase = createClient();
+        void supabase.from("transactions").insert({
+          transaction_code: trx.transactionCode,
+          type: "income",
+          category: "Sewa Alat",
+          description: trx.description,
+          payment_method: trx.paymentMethod,
+          amount: trx.amount,
+          staff_name: trx.staffName,
+          occurred_at: trx.occurredAt,
+        });
+      }
 
       setState((prev) => ({
         ...prev,
@@ -856,7 +1144,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       return { ok: true, records: createdRecords, bookingCode };
     },
-    [currentUser?.fullName, state.services]
+    [currentUser?.fullName, state.services, supabaseConnected]
   );
 
   const createRental = useCallback(
@@ -983,6 +1271,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setState((prev) => ({
         ...prev,
         employees: [next, ...prev.employees],
+      }));
+    },
+    [currentUser?.role]
+  );
+
+  const deleteEmployee = useCallback(
+    (employeeId: string) => {
+      if (currentUser?.role !== "admin") return;
+      setState((prev) => ({
+        ...prev,
+        employees: prev.employees.filter((e) => e.id !== employeeId),
       }));
     },
     [currentUser?.role]
@@ -1154,34 +1453,160 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [currentUser?.role]
   );
 
-  const visitorTrend = useMemo(() => {
-    const newTickets = state.tickets.filter(
-      (tk) => !INITIAL_TICKETS.some((init) => init.id === tk.id)
-    );
-    const extraAdults = newTickets.reduce(
-      (acc, tk) =>
-        acc +
-        tk.adultCount +
-        tk.motorCount +
-        (tk.carPassengerCount || tk.carCount * 3),
-      0
-    );
-    const extraChildren = newTickets.reduce(
-      (acc, tk) => acc + tk.childCount,
-      0
-    );
+  const deleteUserAccount = useCallback(
+    (userId: string): ActionResult => {
+      if (currentUser?.role !== "admin") {
+        return {
+          ok: false,
+          error: "Hanya Admin yang dapat menghapus akun pekerja.",
+        };
+      }
+      if (currentUser.id === userId) {
+        return {
+          ok: false,
+          error: "Akun yang sedang Anda gunakan tidak dapat dihapus.",
+        };
+      }
+      const target = state.users.find((u) => u.id === userId);
+      if (!target) {
+        return { ok: false, error: "Akun pekerja tidak ditemukan." };
+      }
+      if (target.role === "admin") {
+        const remainingAdmins = state.users.filter(
+          (u) => u.role === "admin" && u.id !== userId
+        );
+        if (remainingAdmins.length === 0) {
+          return {
+            ok: false,
+            error: "Minimal harus tersisa 1 akun Admin aktif di sistem.",
+          };
+        }
+      }
 
-    return VISITOR_TREND_7_DAYS.map((pt, idx) =>
-      idx === VISITOR_TREND_7_DAYS.length - 1
-        ? {
-            ...pt,
-            dewasa: pt.dewasa + extraAdults,
-            anak: pt.anak + extraChildren,
-            total: pt.total + extraAdults + extraChildren,
-          }
-        : pt
-    );
+      if (supabaseConnected) {
+        const supabase = createClient();
+        void supabase.from("users").delete().eq("email", target.email);
+      }
+
+      setState((prev) => ({
+        ...prev,
+        users: prev.users.filter((u) => u.id !== userId),
+      }));
+      return { ok: true };
+    },
+    [currentUser?.id, currentUser?.role, state.users, supabaseConnected]
+  );
+
+  // Rekap 7 hari terakhir 100% real-time dari data penitipan motor & mobil
+  const visitorTrend = useMemo<DailyVisitorPoint[]>(() => {
+    const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    const monthShorts = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Mei",
+      "Jun",
+      "Jul",
+      "Agu",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Des",
+    ];
+
+    const today = new Date();
+    const points: DailyVisitorPoint[] = [];
+
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - offset);
+      const key = d.toISOString().slice(0, 10);
+      const dayTickets = state.tickets.filter(
+        (tk) => tk.createdAt.slice(0, 10) === key
+      );
+
+      let penumpangMotor = 0;
+      let penumpangMobil = 0;
+      let motorCount = 0;
+      let carCount = 0;
+      const originFreq: Record<string, number> = {};
+
+      for (const tk of dayTickets) {
+        motorCount += tk.motorCount;
+        carCount += tk.carCount;
+        penumpangMotor += tk.motorPassengerCount ?? 0;
+        penumpangMobil += tk.carPassengerCount ?? 0;
+        if (tk.originCity) {
+          originFreq[tk.originCity] = (originFreq[tk.originCity] || 0) + 1;
+        }
+      }
+
+      const topOrigin =
+        Object.entries(originFreq).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
+
+      const dayNum = String(d.getDate()).padStart(2, "0");
+      const mon = monthShorts[d.getMonth()];
+
+      points.push({
+        dateLabel: `${dayNum} ${mon}`,
+        fullDate: `${dayNum} ${mon} ${d.getFullYear()}`,
+        dayName: dayNames[d.getDay()],
+        penumpangMotor,
+        penumpangMobil,
+        motorCount,
+        carCount,
+        total: penumpangMotor + penumpangMobil,
+        topOrigin,
+        isWeekend: d.getDay() === 0 || d.getDay() === 6,
+      });
+    }
+
+    return points;
   }, [state.tickets]);
+
+  // Rekap arus kas 6 bulan terakhir 100% real-time dari data transaksi kas
+  const monthlyCashflow = useMemo<MonthlyCashPoint[]>(() => {
+    const monthShorts = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Mei",
+      "Jun",
+      "Jul",
+      "Agu",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Des",
+    ];
+    const nowDate = new Date();
+    const result: MonthlyCashPoint[] = [];
+
+    for (let offset = 5; offset >= 0; offset--) {
+      const d = new Date(nowDate.getFullYear(), nowDate.getMonth() - offset, 1);
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+
+      let pemasukan = 0;
+      let pengeluaran = 0;
+
+      for (const trx of state.transactions) {
+        if (trx.occurredAt.slice(0, 7) === ym) {
+          if (trx.type === "income") pemasukan += trx.amount;
+          else pengeluaran += trx.amount;
+        }
+      }
+
+      result.push({
+        month: monthShorts[d.getMonth()],
+        pemasukan,
+        pengeluaran,
+      });
+    }
+
+    return result;
+  }, [state.transactions]);
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -1191,6 +1616,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       loginWithCredentials,
       logout,
       tickets: state.tickets,
+      facilityUsages: state.facilityUsages || [],
       services: state.services,
       rentals: state.rentals,
       transactions: state.transactions,
@@ -1199,8 +1625,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       users: state.users,
       settings: state.settings,
       visitorTrend,
-      monthlyCashflow: MONTHLY_CASHFLOW,
+      monthlyCashflow,
       createTicketOrder,
+      recordFacilityUsage,
+      undoLastFacilityUsage,
       createRental,
       createBulkRental,
       returnRental,
@@ -1209,6 +1637,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteService,
       addExpense,
       addEmployee,
+      deleteEmployee,
       updateAttendance,
       updateEmployeePayroll,
       addVillageDeposit,
@@ -1217,6 +1646,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addUserAccount,
       updateUserRole,
       toggleUserActive,
+      deleteUserAccount,
     }),
     [
       currentUser,
@@ -1226,7 +1656,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       logout,
       state,
       visitorTrend,
+      monthlyCashflow,
       createTicketOrder,
+      recordFacilityUsage,
+      undoLastFacilityUsage,
       createRental,
       createBulkRental,
       returnRental,
@@ -1235,6 +1668,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteService,
       addExpense,
       addEmployee,
+      deleteEmployee,
       updateAttendance,
       updateEmployeePayroll,
       addVillageDeposit,
@@ -1243,6 +1677,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addUserAccount,
       updateUserRole,
       toggleUserActive,
+      deleteUserAccount,
     ]
   );
 

@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 export const metadata: Metadata = {
   title: "Sistem Informasi Pantai Wedi Awu — Wedi Awu SIM",
   description:
-    "Website Sistem Informasi Manajemen Pantai Wedi Awu untuk pengelolaan loket tiket, penyewaan perlengkapan, keuangan kas, penggajian karyawan, dan bagi hasil desa.",
+    "Website Sistem Informasi Manajemen Pantai Wedi Awu untuk pengelolaan loket penitipan kendaraan, fasilitas MCK, penyewaan perlengkapan, keuangan kas, penggajian karyawan, dan bagi hasil desa.",
   icons: {
     icon: "/favicon.svg",
   },

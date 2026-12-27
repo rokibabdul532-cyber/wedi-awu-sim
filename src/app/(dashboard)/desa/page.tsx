@@ -43,6 +43,7 @@ import {
 import {
   exportVillageRevenueExcel,
   exportVillageRevenuePDF,
+  exportVillageRevenueWord,
 } from "@/lib/export";
 import { cn, compressImage, formatRupiah } from "@/lib/utils";
 import type { VillageDeposit } from "@/types";
@@ -58,19 +59,31 @@ export default function PemasukanDesaPage() {
     attachDepositReceipt,
   } = useApp();
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const firstOfMonthIso = `${todayIso.slice(0, 7)}-01`;
+  const currentMonthLabel = new Date().toLocaleDateString("id-ID", {
+    month: "long",
+    year: "numeric",
+  });
+  const currentDateLabel = new Date().toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
   const [periodMode, setPeriodMode] = useState<PeriodMode>("bulanan");
-  const [startDate, setStartDate] = useState("2026-12-01");
-  const [endDate, setEndDate] = useState("2026-12-24");
+  const [startDate, setStartDate] = useState(firstOfMonthIso);
+  const [endDate, setEndDate] = useState(todayIso);
   const [depositModalOpen, setDepositModalOpen] = useState(false);
   const [viewingDeposit, setViewingDeposit] = useState<VillageDeposit | null>(
     null
   );
 
   // Form catat setoran desa
-  const [formPeriod, setFormPeriod] = useState("Desember 2026");
-  const [formDate, setFormDate] = useState("24 Des 2026");
+  const [formPeriod, setFormPeriod] = useState(currentMonthLabel);
+  const [formDate, setFormDate] = useState(currentDateLabel);
   const [formAmount, setFormAmount] = useState("");
-  const [formRecipient, setFormRecipient] = useState("H. Ahmad Fauzi");
+  const [formRecipient, setFormRecipient] = useState("");
   const [formRole, setFormRole] = useState("Bendahara Desa");
   const [formStatus, setFormStatus] = useState<"paid" | "pending">("paid");
   const [formPhotoUrl, setFormPhotoUrl] = useState("");
@@ -80,31 +93,39 @@ export default function PemasukanDesaPage() {
   const villagePct = settings.villageSharePct;
 
   const revenueCalc = useMemo(() => {
-    const liveIncome = transactions
+    const now = new Date();
+    const todayStr = now.toISOString().slice(0, 10);
+    const weekAgo = new Date(now);
+    weekAgo.setDate(now.getDate() - 6);
+    const weekAgoStr = weekAgo.toISOString().slice(0, 10);
+    const monthPrefix = todayStr.slice(0, 7);
+
+    const periodTrx = transactions.filter((t) => {
+      const dateStr = t.occurredAt.slice(0, 10);
+      if (periodMode === "harian") return dateStr === todayStr;
+      if (periodMode === "mingguan") return dateStr >= weekAgoStr;
+      if (periodMode === "bulanan") return dateStr.startsWith(monthPrefix);
+      return dateStr >= startDate && dateStr <= endDate;
+    });
+
+    const liveIncome = periodTrx
       .filter((t) => t.type === "income")
       .reduce((acc, t) => acc + t.amount, 0);
-    const liveExpense = transactions
+    const liveExpense = periodTrx
       .filter((t) => t.type === "expense" && t.category !== "Setoran Desa")
       .reduce((acc, t) => acc + t.amount, 0);
 
-    const monthlyBaseNet = 45000000 + Math.max(0, liveIncome - liveExpense);
-    const netRevenue =
-      periodMode === "harian"
-        ? Math.round(monthlyBaseNet / 20)
-        : periodMode === "mingguan"
-          ? Math.round(monthlyBaseNet / 4)
-          : monthlyBaseNet;
-
+    const netRevenue = Math.max(0, liveIncome - liveExpense);
     const managerAmount = Math.round((netRevenue * managerPct) / 100);
     const villageAmount = netRevenue - managerAmount;
 
     const periodTitle =
       periodMode === "harian"
-        ? "Harian — 24 Desember 2026"
+        ? `Harian — ${currentDateLabel}`
         : periodMode === "mingguan"
-          ? "Mingguan — Pekan 4 Des 2026"
+          ? "7 Hari Terakhir"
           : periodMode === "bulanan"
-            ? "Desember 2026"
+            ? currentMonthLabel
             : `${startDate} s.d. ${endDate}`;
 
     return {
@@ -127,6 +148,8 @@ export default function PemasukanDesaPage() {
     managerPct,
     startDate,
     endDate,
+    currentDateLabel,
+    currentMonthLabel,
   ]);
 
   function openNewDepositModal() {
@@ -214,6 +237,26 @@ export default function PemasukanDesaPage() {
           >
             <FileText className="h-4 w-4 text-[#B91A24]" />
             PDF
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              exportVillageRevenueWord(villageDeposits, {
+                periodLabel: revenueCalc.periodTitle,
+                netRevenue: revenueCalc.netRevenue,
+                managerPct,
+                villagePct,
+                managerAmount: revenueCalc.managerAmount,
+                villageAmount: revenueCalc.villageAmount,
+              });
+              toast.success(
+                "Laporan Pemasukan Desa (Word) berhasil diunduh."
+              );
+            }}
+          >
+            <FileText className="h-4 w-4 text-[#0284C7]" />
+            Word
           </Button>
           <Button
             type="button"
@@ -322,7 +365,7 @@ export default function PemasukanDesaPage() {
               {formatRupiah(revenueCalc.netRevenue)}
             </p>
             <p className="text-xs text-[#64748B]">
-              Tiket, parkir & sewa dikurangi operasional
+              Penitipan, fasilitas MCK & sewa dikurangi operasional
             </p>
           </div>
 
@@ -403,66 +446,78 @@ export default function PemasukanDesaPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {villageDeposits.map((dep) => {
-                const isPaid = dep.status === "paid";
-                return (
-                  <TableRow key={dep.id}>
-                    <TableCell className="font-display font-bold text-[#0F172A] whitespace-nowrap">
-                      {dep.periodLabel}
-                    </TableCell>
-                    <TableCell className="text-xs sm:text-sm text-[#475569] whitespace-nowrap">
-                      {dep.depositDate}
-                    </TableCell>
-                    <TableCell className="font-display font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
-                      {formatRupiah(dep.amount)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <span className="font-medium text-[#0F172A]">
-                        {dep.recipientName}
-                      </span>{" "}
-                      <span className="text-xs text-[#64748B]">
-                        ({dep.recipientRole})
-                      </span>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {dep.receiptPhotoUrl ? (
-                        <button
-                          type="button"
-                          onClick={() => setViewingDeposit(dep)}
-                          className="inline-flex items-center gap-1.5 rounded-md bg-[#E7F2FF] px-3 py-1.5 text-xs font-semibold text-[#006398] hover:bg-[#D6EBFF]"
-                        >
-                          <ImageIcon className="h-3.5 w-3.5" />
-                          Lihat Foto
-                        </button>
-                      ) : (
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#475569] hover:border-[#0284C7] hover:text-[#006398]">
-                          <Upload className="h-3.5 w-3.5" />
-                          Unggah Foto
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            onChange={(e) =>
-                              void handleQuickAttachReceipt(dep.id, e)
-                            }
+              {villageDeposits.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={6}
+                    className="py-10 text-center text-sm text-[#64748B]"
+                  >
+                    Belum ada riwayat setoran ke desa. Klik &ldquo;+ Catat
+                    Setoran Desa&rdquo; untuk merekam setoran pertama.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                villageDeposits.map((dep) => {
+                  const isPaid = dep.status === "paid";
+                  return (
+                    <TableRow key={dep.id}>
+                      <TableCell className="font-display font-bold text-[#0F172A] whitespace-nowrap">
+                        {dep.periodLabel}
+                      </TableCell>
+                      <TableCell className="text-xs sm:text-sm text-[#475569] whitespace-nowrap">
+                        {dep.depositDate}
+                      </TableCell>
+                      <TableCell className="font-display font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
+                        {formatRupiah(dep.amount)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <span className="font-medium text-[#0F172A]">
+                          {dep.recipientName}
+                        </span>{" "}
+                        <span className="text-xs text-[#64748B]">
+                          ({dep.recipientRole})
+                        </span>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        {dep.receiptPhotoUrl ? (
+                          <button
+                            type="button"
+                            onClick={() => setViewingDeposit(dep)}
+                            className="inline-flex items-center gap-1.5 rounded-md bg-[#E7F2FF] px-3 py-1.5 text-xs font-semibold text-[#006398] hover:bg-[#D6EBFF]"
+                          >
+                            <ImageIcon className="h-3.5 w-3.5" />
+                            Lihat Foto
+                          </button>
+                        ) : (
+                          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#475569] hover:border-[#0284C7] hover:text-[#006398]">
+                            <Upload className="h-3.5 w-3.5" />
+                            Unggah Foto
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) =>
+                                void handleQuickAttachReceipt(dep.id, e)
+                              }
+                            />
+                          </label>
+                        )}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <Badge variant={isPaid ? "emerald" : "amber"}>
+                          <span
+                            className={cn(
+                              "h-1.5 w-1.5 rounded-full",
+                              isPaid ? "bg-[#10B981]" : "bg-[#F59E0B]"
+                            )}
                           />
-                        </label>
-                      )}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <Badge variant={isPaid ? "emerald" : "amber"}>
-                        <span
-                          className={cn(
-                            "h-1.5 w-1.5 rounded-full",
-                            isPaid ? "bg-[#10B981]" : "bg-[#F59E0B]"
-                          )}
-                        />
-                        {isPaid ? "Lunas" : "Belum Disetor"}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+                          {isPaid ? "Lunas" : "Belum Disetor"}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
             </TableBody>
           </Table>
         </CardContent>

@@ -107,8 +107,16 @@ export function formatIndonesianDayLabel(date: Date = new Date()): string {
 }
 
 export function generateReceiptCode(prefix = "WA"): string {
-  const num = Math.floor(1000 + Math.random() * 9000);
-  return `#${prefix}-${num}`;
+  const timePart = Date.now().toString(36).slice(-3).toUpperCase();
+  const randPart = Math.floor(10 + Math.random() * 90);
+  return `#${prefix}-${timePart}${randPart}`;
+}
+
+export function generateUniqueId(prefix: string): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `${prefix}-${crypto.randomUUID().slice(0, 12)}`;
+  }
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 export function formatTimeShort(isoOrDate: string | Date): string {

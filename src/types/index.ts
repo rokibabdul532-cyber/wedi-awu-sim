@@ -20,6 +20,7 @@ export interface TicketOrder {
   adultCount: number;
   childCount: number;
   motorCount: number;
+  motorPassengerCount?: number;
   carCount: number;
   carPassengerCount?: number;
   carTotalPrice?: number;
@@ -33,6 +34,18 @@ export interface TicketOrder {
   itemsSummary: string;
   cashierName: string;
   isWeekend: boolean;
+  createdAt: string;
+}
+
+export type FacilityType = "kencing" | "bab" | "mandi";
+
+export interface FacilityUsageRecord {
+  id: string;
+  transactionId: string;
+  type: FacilityType;
+  label: string;
+  unitPrice: number;
+  staffName: string;
   createdAt: string;
 }
 
@@ -98,8 +111,8 @@ export interface CashTransaction {
   transactionCode: string;
   type: TransactionType;
   category:
-    | "Tiket"
-    | "Parkir"
+    | "Penitipan"
+    | "Fasilitas MCK"
     | "Sewa Alat"
     | "Denda Sewa"
     | "Listrik & Air"
@@ -170,6 +183,9 @@ export interface TariffConfig {
   motorWeekend: number;
   carWeekday: number;
   carWeekend: number;
+  toiletSmallPrice: number;
+  toiletLargePrice: number;
+  showerPrice: number;
 }
 
 export interface QrisConfig {
@@ -192,11 +208,12 @@ export interface DailyVisitorPoint {
   dateLabel: string;
   fullDate: string;
   dayName: string;
-  dewasa: number;
-  anak: number;
+  penumpangMotor: number;
+  penumpangMobil: number;
+  motorCount: number;
+  carCount: number;
   total: number;
   topOrigin: string;
-  trendPct: number;
   isWeekend: boolean;
 }
 

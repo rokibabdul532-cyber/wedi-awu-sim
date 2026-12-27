@@ -15,6 +15,7 @@ import {
   Save,
   ShieldCheck,
   Ticket,
+  Trash2,
   Upload,
   Users,
 } from "lucide-react";
@@ -51,16 +52,18 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { QrCodeSvg } from "@/components/shared/qr-code-svg";
 import { cn, compressImage, formatRupiah } from "@/lib/utils";
-import { ROLE_LABELS, type AppSettings, type UserRole } from "@/types";
+import { ROLE_LABELS, type AppSettings, type AppUser, type UserRole } from "@/types";
 
 export default function PengaturanPage() {
   const {
+    currentUser,
     settings,
     users,
     updateSettings,
     addUserAccount,
     updateUserRole,
     toggleUserActive,
+    deleteUserAccount,
   } = useApp();
 
   const [draft, setDraft] = useState<AppSettings>(settings);
@@ -81,8 +84,9 @@ export default function PengaturanPage() {
   const [cashierNewPass, setCashierNewPass] = useState("");
   const [cashierConfirmPass, setCashierConfirmPass] = useState("");
 
-  // Modal tambah user baru
+  // Modal tambah & hapus user
   const [addUserOpen, setAddUserOpen] = useState(false);
+  const [deletingUser, setDeletingUser] = useState<AppUser | null>(null);
   const [newUserName, setNewUserName] = useState("");
   const [newUserEmail, setNewUserEmail] = useState("");
   const [newUserUsername, setNewUserUsername] = useState("");
@@ -136,7 +140,7 @@ export default function PengaturanPage() {
   function handleSaveTariffsAndShare() {
     updateSettings(draft);
     toast.success(
-      "Tarif tiket/parkir dan persentase bagi hasil desa berhasil disimpan!"
+      "Tarif penitipan, fasilitas MCK, dan persentase bagi hasil desa berhasil disimpan!"
     );
   }
 
@@ -214,8 +218,8 @@ export default function PengaturanPage() {
           Pengaturan Sistem & Pembayaran
         </h1>
         <p className="text-sm text-[#475569]">
-          Atur tarif tiket & parkir (weekday/weekend), persentase bagi hasil
-          desa, QRIS, rekening bank, serta manajemen akun staf.
+          Atur tarif penitipan kendaraan & fasilitas MCK, persentase bagi hasil
+          desa, QRIS, rekening bank, serta manajemen akun pekerja.
         </p>
       </div>
 
@@ -237,8 +241,8 @@ export default function PengaturanPage() {
                   Tarif Loket Penitipan Kendaraan
                 </CardTitle>
                 <p className="text-xs text-[#64748B]">
-                  Perubahan tarif penitipan motor langsung berlaku di halaman
-                  Loket Tiket.
+                  Perubahan tarif penitipan motor & fasilitas MCK langsung
+                  berlaku di halaman Loket Penitipan.
                 </p>
               </CardHeader>
               <CardContent className="p-5 space-y-4">
@@ -281,9 +285,63 @@ export default function PengaturanPage() {
                   </p>
                   <p>
                     Harga penitipan mobil tidak dikunci di sini karena
-                    ditentukan langsung oleh kasir di halaman Loket Tiket
+                    ditentukan langsung oleh kasir di halaman Loket Penitipan
                     berdasarkan jumlah isi penumpang kendaraan.
                   </p>
+                </div>
+
+                {/* Tarif Custom Fasilitas MCK (Kencing, BAB, Mandi) */}
+                <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
+                  <div>
+                    <p className="font-display text-sm font-bold text-[#0F172A]">
+                      Tarif Fasilitas MCK (Klik Cepat Tanpa Struk)
+                    </p>
+                    <p className="text-xs text-[#64748B]">
+                      Harga custom per orang untuk tombol klik cepat (+1) di
+                      halaman Loket.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="mck-kencing">
+                        Buang Air Kecil (Rp)
+                      </Label>
+                      <Input
+                        id="mck-kencing"
+                        inputMode="numeric"
+                        value={draft.tariffs.toiletSmallPrice}
+                        onChange={(e) =>
+                          updateTariff("toiletSmallPrice", e.target.value)
+                        }
+                        className="font-display font-bold tabular-nums"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="mck-bab">Buang Air Besar (Rp)</Label>
+                      <Input
+                        id="mck-bab"
+                        inputMode="numeric"
+                        value={draft.tariffs.toiletLargePrice}
+                        onChange={(e) =>
+                          updateTariff("toiletLargePrice", e.target.value)
+                        }
+                        className="font-display font-bold tabular-nums"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="mck-mandi">Mandi / Bilas (Rp)</Label>
+                      <Input
+                        id="mck-mandi"
+                        inputMode="numeric"
+                        value={draft.tariffs.showerPrice}
+                        onChange={(e) =>
+                          updateTariff("showerPrice", e.target.value)
+                        }
+                        className="font-display font-bold tabular-nums"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="pt-2 flex justify-end">
@@ -571,9 +629,9 @@ export default function PengaturanPage() {
               <div className="flex items-start gap-2.5 rounded-md border border-[#0284C7]/25 bg-[#E7F2FF]/60 p-3 text-xs text-[#001D31]">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
                 <span>
-                  Setelah disimpan, seluruh halaman loket tiket dan kasir sewa
-                  di website ini akan otomatis menampilkan QRIS wisata pantai
-                  terbaru.
+                  Setelah disimpan, seluruh halaman loket penitipan dan kasir
+                  sewa di website ini akan otomatis menampilkan QRIS wisata
+                  pantai terbaru.
                 </span>
               </div>
             </Card>
@@ -801,20 +859,44 @@ export default function PengaturanPage() {
                           {u.isActive ? "Aktif" : "Nonaktif"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            toggleUserActive(u.id);
-                            toast.success(
-                              `Status akun ${u.fullName} diperbarui.`
-                            );
-                          }}
-                        >
-                          {u.isActive ? "Nonaktifkan" : "Aktifkan"}
-                        </Button>
+                      <TableCell className="text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={currentUser?.id === u.id}
+                            title={
+                              currentUser?.id === u.id
+                                ? "Akun yang sedang login tidak dapat dinonaktifkan"
+                                : undefined
+                            }
+                            onClick={() => {
+                              toggleUserActive(u.id);
+                              toast.success(
+                                `Status akun ${u.fullName} diperbarui.`
+                              );
+                            }}
+                          >
+                            {u.isActive ? "Nonaktifkan" : "Aktifkan"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={currentUser?.id === u.id}
+                            title={
+                              currentUser?.id === u.id
+                                ? "Akun yang sedang login tidak dapat dihapus"
+                                : `Hapus akun ${u.fullName}`
+                            }
+                            onClick={() => setDeletingUser(u)}
+                            className="text-[#B91A24] border-[#EF4444]/30 hover:bg-[#FFEDEB] disabled:opacity-40"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Hapus
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -1035,6 +1117,56 @@ export default function PengaturanPage() {
               Buat Akun Pengguna
             </Button>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog Konfirmasi Hapus Akun Pekerja */}
+      <Dialog
+        open={Boolean(deletingUser)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingUser(null);
+        }}
+      >
+        <DialogContent className="max-w-md p-6">
+          <DialogHeader>
+            <DialogTitle>Konfirmasi Hapus Akun Pekerja</DialogTitle>
+            <DialogDescription>
+              {deletingUser?.fullName} ({deletingUser?.email})
+            </DialogDescription>
+          </DialogHeader>
+          <p className="text-sm text-[#475569]">
+            Apakah Anda yakin ingin menghapus permanen akun{" "}
+            <strong className="text-[#0F172A]">{deletingUser?.fullName}</strong>
+            ? Pekerja ini tidak akan dapat login lagi ke sistem.
+          </p>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeletingUser(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                if (!deletingUser) return;
+                const res = deleteUserAccount(deletingUser.id);
+                if (res.ok) {
+                  toast.success(
+                    `Akun pekerja ${deletingUser.fullName} berhasil dihapus.`
+                  );
+                  setDeletingUser(null);
+                } else if (res.error) {
+                  toast.error(res.error);
+                }
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+              Hapus Permanen
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

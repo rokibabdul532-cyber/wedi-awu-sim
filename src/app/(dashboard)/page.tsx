@@ -32,7 +32,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DashboardCharts } from "@/components/dashboard/dashboard-charts";
-import { exportDashboardExcel, exportDashboardPDF } from "@/lib/export";
+import {
+  exportDashboardExcel,
+  exportDashboardPDF,
+  exportDashboardWord,
+} from "@/lib/export";
 import { formatDateID, formatNumber, formatRupiah, formatTimeShort } from "@/lib/utils";
 import type { CashTransaction } from "@/types";
 
@@ -40,9 +44,9 @@ function getCategoryBadgeVariant(
   cat: CashTransaction["category"]
 ): "ocean" | "teal" | "amber" | "coral" | "emerald" | "neutral" {
   switch (cat) {
-    case "Tiket":
+    case "Penitipan":
       return "ocean";
-    case "Parkir":
+    case "Fasilitas MCK":
       return "teal";
     case "Sewa Alat":
     case "Denda Sewa":
@@ -75,12 +79,18 @@ export default function DashboardPage() {
   const metrics = useMemo(() => {
     const latestDay = visitorTrend[visitorTrend.length - 1];
     const total7Days = visitorTrend.reduce((acc, v) => acc + v.total, 0);
+
+    const nowMonth = new Date().toISOString().slice(0, 7);
+    const totalMonthVisitors = visitorTrend
+      .filter((v) => v.fullDate)
+      .reduce((acc, v) => acc + v.total, 0);
+
     const displayedVisitors =
       periodFilter === "hari-ini"
         ? latestDay.total
         : periodFilter === "7-hari"
           ? total7Days
-          : total7Days * 4;
+          : totalMonthVisitors;
 
     const totalIncome = transactions
       .filter((t) => t.type === "income")
@@ -91,23 +101,32 @@ export default function DashboardPage() {
 
     const todayStr = new Date().toISOString().slice(0, 10);
     const todayRevenue = transactions
-      .filter((t) => t.type === "income" && t.occurredAt.slice(0, 10) === todayStr)
+      .filter(
+        (t) => t.type === "income" && t.occurredAt.slice(0, 10) === todayStr
+      )
+      .reduce((acc, t) => acc + t.amount, 0);
+
+    const monthRevenue = transactions
+      .filter(
+        (t) => t.type === "income" && t.occurredAt.slice(0, 7) === nowMonth
+      )
       .reduce((acc, t) => acc + t.amount, 0);
 
     const activeRentals = rentals.filter(
       (r) => r.status === "active" || r.status === "overdue"
     );
     const overdueCount = rentals.filter((r) => r.status === "overdue").length;
-    const totalStock = services.reduce((acc, s) => acc + s.totalStock, 0);
+    const totalStock = services
+      .filter((s) => s.isActive)
+      .reduce((acc, s) => acc + s.totalStock, 0);
 
-    // Tambah saldo kas awal operasional agar saldo kas realistis
-    const baseOperatingCash = 42500000;
-    const cashBalance = baseOperatingCash + totalIncome - totalExpense;
+    const cashBalance = totalIncome - totalExpense;
 
     return {
       latestDay,
       displayedVisitors,
-      todayRevenue: todayRevenue > 0 ? todayRevenue : 3375000,
+      todayRevenue,
+      monthRevenue,
       activeRentalsCount: activeRentals.length,
       overdueCount,
       totalStock,
@@ -118,6 +137,21 @@ export default function DashboardPage() {
   function handleExportExcel() {
     exportDashboardExcel(visitorTrend, transactions, periodLabel);
     toast.success("Laporan operasional Excel (.xlsx) berhasil diunduh.");
+  }
+
+  function handleExportWord() {
+    exportDashboardWord(
+      visitorTrend,
+      transactions,
+      {
+        todayVisitors: metrics.latestDay.total,
+        todayRevenue: metrics.todayRevenue,
+        activeRentals: metrics.activeRentalsCount,
+        cashBalance: metrics.cashBalance,
+      },
+      periodLabel
+    );
+    toast.success("Laporan operasional Word (.doc) berhasil diunduh.");
   }
 
   function handleExportPdf() {
@@ -168,7 +202,17 @@ export default function DashboardPage() {
             className="gap-1.5"
           >
             <FileSpreadsheet className="h-4 w-4 text-[#006C49]" />
-            <span>Ekspor Excel</span>
+            <span>Excel</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleExportWord}
+            className="gap-1.5"
+          >
+            <FileText className="h-4 w-4 text-[#0284C7]" />
+            <span>Word</span>
           </Button>
 
           <Button
@@ -177,7 +221,7 @@ export default function DashboardPage() {
             className="gap-1.5"
           >
             <FileText className="h-4 w-4" />
-            <span>Ekspor Laporan PDF</span>
+            <span>PDF</span>
           </Button>
         </div>
       </div>
@@ -201,8 +245,8 @@ export default function DashboardPage() {
             <span className="text-sm font-semibold text-[#64748B]">orang</span>
           </p>
           <p className="text-xs text-[#475569] tabular-nums">
-            Hari ini: <strong>{metrics.latestDay.dewasa}</strong> Dewasa ·{" "}
-            <strong>{metrics.latestDay.anak}</strong> Anak
+            Hari ini: <strong>{metrics.latestDay.penumpangMotor}</strong> Motor ·{" "}
+            <strong>{metrics.latestDay.penumpangMobil}</strong> Mobil
           </p>
         </Card>
 
@@ -219,8 +263,8 @@ export default function DashboardPage() {
           <p className="font-display text-2xl sm:text-[28px] font-bold text-[#0F172A] tabular-nums">
             {formatRupiah(metrics.todayRevenue)}
           </p>
-          <p className="text-xs font-semibold text-[#006C49]">
-            +14,2% dibanding rata-rata hari biasa
+          <p className="text-xs text-[#475569] tabular-nums">
+            Bulan ini: <strong>{formatRupiah(metrics.monthRevenue)}</strong>
           </p>
         </Card>
 
@@ -300,7 +344,8 @@ export default function DashboardPage() {
               Transaksi Terbaru
             </CardTitle>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Aktivitas tiket, parkir, penyewaan, dan pengeluaran kas terkini.
+              Aktivitas penitipan kendaraan, fasilitas MCK, penyewaan, dan
+              pengeluaran kas terkini.
             </p>
           </div>
           <Link
@@ -324,46 +369,58 @@ export default function DashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {transactions.slice(0, 10).map((trx) => (
-                <TableRow key={trx.id}>
-                  <TableCell className="whitespace-nowrap text-xs text-[#475569] tabular-nums">
-                    <span className="block font-semibold text-[#0F172A]">
-                      {formatTimeShort(trx.occurredAt)}
-                    </span>
-                    <span>{formatDateID(trx.occurredAt)}</span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={getCategoryBadgeVariant(trx.category)}>
-                      {trx.category}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="max-w-[280px] truncate font-medium">
-                    {trx.description}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    <span className="rounded-sm bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold text-[#475569]">
-                      {trx.paymentMethod === "cash"
-                        ? "Tunai"
-                        : trx.paymentMethod === "qris"
-                          ? "QRIS"
-                          : "Transfer"}
-                    </span>
-                  </TableCell>
+              {transactions.length === 0 ? (
+                <TableRow>
                   <TableCell
-                    className={`text-right font-display font-bold whitespace-nowrap tabular-nums ${
-                      trx.type === "income"
-                        ? "text-[#006C49]"
-                        : "text-[#B91A24]"
-                    }`}
+                    colSpan={6}
+                    className="py-10 text-center text-sm text-[#64748B]"
                   >
-                    {trx.type === "income" ? "+" : "-"}
-                    {formatRupiah(trx.amount)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs text-[#475569]">
-                    {trx.staffName}
+                    Belum ada transaksi tercatat. Mulai catat transaksi di Loket
+                    Penitipan atau Penyewaan Jasa.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                transactions.slice(0, 10).map((trx) => (
+                  <TableRow key={trx.id}>
+                    <TableCell className="whitespace-nowrap text-xs text-[#475569] tabular-nums">
+                      <span className="block font-semibold text-[#0F172A]">
+                        {formatTimeShort(trx.occurredAt)}
+                      </span>
+                      <span>{formatDateID(trx.occurredAt)}</span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={getCategoryBadgeVariant(trx.category)}>
+                        {trx.category}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="max-w-[280px] truncate font-medium">
+                      {trx.description}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <span className="rounded-sm bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold text-[#475569]">
+                        {trx.paymentMethod === "cash"
+                          ? "Tunai"
+                          : trx.paymentMethod === "qris"
+                            ? "QRIS"
+                            : "Transfer"}
+                      </span>
+                    </TableCell>
+                    <TableCell
+                      className={`text-right font-display font-bold whitespace-nowrap tabular-nums ${
+                        trx.type === "income"
+                          ? "text-[#006C49]"
+                          : "text-[#B91A24]"
+                      }`}
+                    >
+                      {trx.type === "income" ? "+" : "-"}
+                      {formatRupiah(trx.amount)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs text-[#475569]">
+                      {trx.staffName}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

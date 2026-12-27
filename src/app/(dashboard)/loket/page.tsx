@@ -8,6 +8,8 @@ import {
   Building2,
   CalendarDays,
   Car,
+  DoorClosed,
+  Droplets,
   Minus,
   Pencil,
   Plus,
@@ -15,9 +17,12 @@ import {
   QrCode,
   ReceiptText,
   RotateCcw,
+  ShowerHead,
   Ticket,
+  Undo2,
   Users,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useApp } from "@/context/app-context";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,24 +36,34 @@ import {
   formatRupiah,
   isWeekendDate,
 } from "@/lib/utils";
-import type { PaymentMethod } from "@/types";
+import type { FacilityType, PaymentMethod } from "@/types";
 
 const ORIGIN_CITIES = ["Malang", "Surabaya", "Blitar", "Sidoarjo", "Lainnya"];
+const MOTOR_MAX_PASSENGERS = 4;
+const MOTOR_PASSENGER_PRESETS = [1, 2, 3, 4];
+const CAR_PASSENGER_PRESETS = [2, 3, 4, 5, 6, 8];
 const CAR_PRICE_PRESETS = [20000, 30000, 40000, 50000, 75000, 100000];
-const PASSENGER_PRESETS = [2, 3, 4, 5, 6, 8];
 
 export default function LoketPage() {
-  const { settings, tickets, createTicketOrder } = useApp();
+  const {
+    settings,
+    tickets,
+    facilityUsages,
+    createTicketOrder,
+    recordFacilityUsage,
+    undoLastFacilityUsage,
+  } = useApp();
 
   const [useWeekendTariff, setUseWeekendTariff] = useState<boolean>(() =>
     isWeekendDate()
   );
-  const [motorCount, setMotorCount] = useState<number>(1);
+  const [motorCount, setMotorCount] = useState<number>(0);
+  const [motorPassengersText, setMotorPassengersText] = useState<string>("");
   const [carCount, setCarCount] = useState<number>(0);
-  const [carPassengers, setCarPassengers] = useState<number>(4);
+  const [carPassengersText, setCarPassengersText] = useState<string>("");
   const [carPriceText, setCarPriceText] = useState<string>("");
 
-  const [originCity, setOriginCity] = useState<string>("Malang");
+  const [originCity, setOriginCity] = useState<string>("");
   const [customCity, setCustomCity] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [paymentOpen, setPaymentOpen] = useState(false);
@@ -59,56 +74,213 @@ export default function LoketPage() {
     ? tariffs.motorWeekend
     : tariffs.motorWeekday;
 
+  const motorPassengers =
+    motorCount > 0
+      ? Math.min(
+          MOTOR_MAX_PASSENGERS,
+          Math.max(0, Number(motorPassengersText.replace(/\D/g, "")) || 0)
+        )
+      : 0;
+
+  const carPassengers =
+    carCount > 0
+      ? Math.min(
+          50,
+          Math.max(0, Number(carPassengersText.replace(/\D/g, "")) || 0)
+        )
+      : 0;
+
   const numericCarPrice =
     carCount > 0 ? Math.max(0, Number(carPriceText.replace(/\D/g, "")) || 0) : 0;
 
   const motorSubtotal = motorCount * motorPrice;
   const totalVehicles = motorCount + carCount;
   const totalAmount = motorSubtotal + numericCarPrice;
+
+  const needsMotorPassengers = motorCount > 0 && motorPassengers <= 0;
+  const needsCarPassengers = carCount > 0 && carPassengers <= 0;
   const needsCarPrice = carCount > 0 && numericCarPrice <= 0;
+
+  // Hitungan harian Fasilitas MCK (Buang Air Kecil, Buang Air Besar, Mandi)
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayMckStats = useMemo(() => {
+    const todayRows = facilityUsages.filter(
+      (u) => u.createdAt.slice(0, 10) === todayKey
+    );
+    const byType: Record<FacilityType, { count: number; total: number }> = {
+      kencing: { count: 0, total: 0 },
+      bab: { count: 0, total: 0 },
+      mandi: { count: 0, total: 0 },
+    };
+
+    for (const row of todayRows) {
+      byType[row.type].count += 1;
+      byType[row.type].total += row.unitPrice;
+    }
+
+    const totalCount =
+      byType.kencing.count + byType.bab.count + byType.mandi.count;
+    const totalRevenue =
+      byType.kencing.total + byType.bab.total + byType.mandi.total;
+
+    return { byType, totalCount, totalRevenue };
+  }, [facilityUsages, todayKey]);
+
+  const mckItems: Array<{
+    type: FacilityType;
+    label: string;
+    subtitle: string;
+    price: number;
+    icon: React.ComponentType<{ className?: string }>;
+    iconBg: string;
+    iconColor: string;
+    buttonClass: string;
+  }> = [
+    {
+      type: "kencing",
+      label: "Buang Air Kecil",
+      subtitle: "Kencing · 1 klik (+1)",
+      price: tariffs.toiletSmallPrice,
+      icon: Droplets,
+      iconBg: "bg-[#E7F2FF]",
+      iconColor: "text-[#0284C7]",
+      buttonClass: "bg-[#006398] hover:bg-[#0284C7] text-white",
+    },
+    {
+      type: "bab",
+      label: "Buang Air Besar",
+      subtitle: "BAB · 1 klik (+1)",
+      price: tariffs.toiletLargePrice,
+      icon: DoorClosed,
+      iconBg: "bg-[#FFEEDE]",
+      iconColor: "text-[#855300]",
+      buttonClass: "bg-[#0F172A] hover:bg-[#1E293B] text-white",
+    },
+    {
+      type: "mandi",
+      label: "Mandi / Bilas",
+      subtitle: "Kamar bilas · 1 klik (+1)",
+      price: tariffs.showerPrice,
+      icon: ShowerHead,
+      iconBg: "bg-[#CCFBF1]",
+      iconColor: "text-[#006A61]",
+      buttonClass: "bg-[#006A61] hover:bg-[#0D9488] text-white",
+    },
+  ];
 
   const itemsSummary = useMemo(() => {
     const parts: string[] = [];
-    if (motorCount > 0) parts.push(`${motorCount}x Penitipan Motor`);
+    if (motorCount > 0) {
+      parts.push(
+        motorPassengers > 0
+          ? `${motorCount}x Penitipan Motor (${motorPassengers} orang)`
+          : `${motorCount}x Penitipan Motor`
+      );
+    }
     if (carCount > 0) {
       parts.push(
         carPassengers > 0
-          ? `${carCount}x Penitipan Mobil (${carPassengers} penumpang)`
+          ? `${carCount}x Penitipan Mobil (${carPassengers} orang)`
           : `${carCount}x Penitipan Mobil`
       );
     }
     return parts.join(", ") || "Belum ada kendaraan dipilih";
-  }, [motorCount, carCount, carPassengers]);
+  }, [motorCount, motorPassengers, carCount, carPassengers]);
 
   const lastOrder = tickets[0];
 
   function adjustMotor(delta: number) {
-    setMotorCount((prev) => Math.max(0, prev + delta));
+    setMotorCount((prev) => {
+      const next = Math.max(0, prev + delta);
+      if (next === 0) {
+        setMotorPassengersText("");
+      }
+      return next;
+    });
+  }
+
+  function handleMotorPassengerInput(raw: string) {
+    const digits = raw.replace(/\D/g, "");
+    if (!digits) {
+      setMotorPassengersText("");
+      return;
+    }
+    const clamped = Math.min(MOTOR_MAX_PASSENGERS, Number(digits));
+    setMotorPassengersText(clamped > 0 ? String(clamped) : "");
+  }
+
+  function adjustMotorPassengers(delta: number) {
+    const next = Math.max(
+      0,
+      Math.min(MOTOR_MAX_PASSENGERS, motorPassengers + delta)
+    );
+    setMotorPassengersText(next > 0 ? String(next) : "");
   }
 
   function adjustCar(delta: number) {
     setCarCount((prev) => {
       const next = Math.max(0, prev + delta);
       if (next === 0) {
+        setCarPassengersText("");
         setCarPriceText("");
       }
       return next;
     });
   }
 
+  function handleCarPassengerInput(raw: string) {
+    const digits = raw.replace(/\D/g, "");
+    if (!digits) {
+      setCarPassengersText("");
+      return;
+    }
+    const clamped = Math.min(50, Number(digits));
+    setCarPassengersText(clamped > 0 ? String(clamped) : "");
+  }
+
+  function adjustCarPassengers(delta: number) {
+    const next = Math.max(0, Math.min(50, carPassengers + delta));
+    setCarPassengersText(next > 0 ? String(next) : "");
+  }
+
   function resetCounter() {
     setMotorCount(0);
+    setMotorPassengersText("");
     setCarCount(0);
-    setCarPassengers(4);
+    setCarPassengersText("");
     setCarPriceText("");
     setEditingOrderId(undefined);
+  }
+
+  function handleQuickMckTap(type: FacilityType) {
+    const recorded = recordFacilityUsage(type);
+    toast.success(
+      `${recorded.label} +1 (${formatRupiah(recorded.unitPrice)}) tercatat`,
+      { duration: 1800 }
+    );
+  }
+
+  function handleUndoMck(type: FacilityType, label: string) {
+    const undone = undoLastFacilityUsage(type);
+    if (undone) {
+      toast.info(`1 catatan ${label} hari ini dibatalkan.`);
+    }
   }
 
   function handleEditLastOrder() {
     if (!lastOrder) return;
     setMotorCount(lastOrder.motorCount);
+    setMotorPassengersText(
+      lastOrder.motorCount > 0 && lastOrder.motorPassengerCount
+        ? String(Math.min(MOTOR_MAX_PASSENGERS, lastOrder.motorPassengerCount))
+        : ""
+    );
     setCarCount(lastOrder.carCount);
-    setCarPassengers(lastOrder.carPassengerCount || 4);
+    setCarPassengersText(
+      lastOrder.carCount > 0 && lastOrder.carPassengerCount
+        ? String(lastOrder.carPassengerCount)
+        : ""
+    );
     if (lastOrder.carCount > 0) {
       const inferredCarTotal =
         lastOrder.carTotalPrice ??
@@ -123,6 +295,8 @@ export default function LoketPage() {
     } else if (lastOrder.originCity) {
       setOriginCity("Lainnya");
       setCustomCity(lastOrder.originCity);
+    } else {
+      setOriginCity("");
     }
     setPaymentMethod(lastOrder.paymentMethod);
     setEditingOrderId(lastOrder.id);
@@ -144,6 +318,7 @@ export default function LoketPage() {
       adultCount: 0,
       childCount: 0,
       motorCount,
+      motorPassengerCount: motorCount > 0 ? motorPassengers : undefined,
       carCount,
       carPassengerCount: carCount > 0 ? carPassengers : undefined,
       carTotalPrice: carCount > 0 ? numericCarPrice : undefined,
@@ -173,9 +348,15 @@ export default function LoketPage() {
     }
   }
 
+  const canCheckout =
+    totalVehicles > 0 &&
+    !needsMotorPassengers &&
+    !needsCarPassengers &&
+    !needsCarPrice;
+
   return (
     <div className="space-y-6 pb-24 xl:pb-6">
-      {/* Header Loket Parkir */}
+      {/* Header Loket Penitipan */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[#E2E8F0] bg-white p-5 shadow-card">
         <div className="flex items-center gap-3.5">
           <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[#E7F2FF] text-[#006398]">
@@ -183,11 +364,12 @@ export default function LoketPage() {
           </div>
           <div>
             <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] leading-tight">
-              Loket Tiket & Penitipan Kendaraan
+              Loket Penitipan & Fasilitas MCK
             </h1>
             <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
-              Penitipan motor tarif tetap ({formatRupiah(motorPrice)}) dan
-              penitipan mobil disesuaikan kasir berdasarkan isi penumpang.
+              Penitipan motor ({formatRupiah(motorPrice)}, maks. 4 orang),
+              penitipan mobil sesuai penumpang, serta klik cepat fasilitas MCK
+              tanpa cetak struk.
             </p>
           </div>
         </div>
@@ -212,6 +394,109 @@ export default function LoketPage() {
         </div>
       </div>
 
+      {/* === FASILITAS MCK: KLIK CEPAT 1+1+1 TANPA CETAK STRUK === */}
+      <Card className="p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3.5">
+          <div>
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A]">
+              Fasilitas MCK — Klik Cepat (+1 Tanpa Cetak Struk)
+            </h2>
+            <p className="text-xs text-[#475569]">
+              Tinggal klik +1 setiap pengunjung memakai fasilitas; langsung
+              tercatat ke kas harian tanpa mencetak struk.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#0D9488]/30 bg-[#F0FDFA] px-3.5 py-1.5 text-xs font-bold text-[#006A61] tabular-nums w-fit">
+            <span>Hari Ini: {todayMckStats.totalCount} orang</span>
+            <span>•</span>
+            <span>{formatRupiah(todayMckStats.totalRevenue)}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          {mckItems.map((item) => {
+            const Icon = item.icon;
+            const stat = todayMckStats.byType[item.type];
+
+            return (
+              <div
+                key={item.type}
+                className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col justify-between gap-4 hover:border-[#CBD5E1] transition-colors"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className={cn(
+                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-md",
+                        item.iconBg
+                      )}
+                    >
+                      <Icon className={cn("h-5 w-5", item.iconColor)} />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-base font-bold text-[#0F172A] leading-tight">
+                        {item.label}
+                      </h3>
+                      <p className="text-[11px] text-[#64748B]">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="rounded-full bg-white border border-[#E2E8F0] px-2.5 py-1 font-display text-xs font-bold text-[#0F172A] tabular-nums shrink-0">
+                    {formatRupiah(item.price)}
+                  </span>
+                </div>
+
+                {/* Counter Harian */}
+                <div className="flex items-baseline justify-between rounded-md border border-[#E2E8F0] bg-white px-3.5 py-2.5">
+                  <div>
+                    <span className="text-[11px] font-medium text-[#64748B] block">
+                      Pengguna Hari Ini
+                    </span>
+                    <span className="font-display text-2xl font-bold text-[#0F172A] tabular-nums">
+                      {stat.count}{" "}
+                      <span className="text-xs font-semibold text-[#64748B]">
+                        orang
+                      </span>
+                    </span>
+                  </div>
+                  <span className="font-display text-sm font-bold text-[#006C49] tabular-nums">
+                    {formatRupiah(stat.total)}
+                  </span>
+                </div>
+
+                {/* Tombol Klik Cepat +1 & Undo -1 */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleQuickMckTap(item.type)}
+                    className={cn(
+                      "flex-1 h-12 rounded-md font-display text-sm font-bold shadow-xs transition-all active:scale-[0.97] inline-flex items-center justify-center gap-1.5",
+                      item.buttonClass
+                    )}
+                  >
+                    <Plus className="h-5 w-5 stroke-[2.5]" />
+                    <span>+1 {item.label}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={stat.count === 0}
+                    onClick={() => handleUndoMck(item.type, item.label)}
+                    title={`Batalkan 1 catatan terakhir ${item.label}`}
+                    aria-label={`Batalkan 1 ${item.label}`}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#475569] hover:border-[#EF4444]/40 hover:bg-[#FFEDEB] hover:text-[#B91A24] disabled:opacity-40 transition-colors"
+                  >
+                    <Undo2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
       {/* Indikator Edit Orderan */}
       {editingOrderId && (
         <div className="flex items-center justify-between rounded-md border border-[#0284C7]/40 bg-[#E7F2FF] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#006398]">
@@ -227,13 +512,13 @@ export default function LoketPage() {
         </div>
       )}
 
-      {/* Layout 2 Kolom Desktop Penuh */}
+      {/* === PENITIPAN KENDARAAN (MOTOR & MOBIL) === */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Kolom Kiri (8/12) */}
         <div className="xl:col-span-8 space-y-5">
-          {/* Grid 2 Kartu Kendaraan: Parkir Motor & Parkir Mobil */}
+          {/* Grid 2 Kartu Kendaraan: Penitipan Motor & Penitipan Mobil */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* 1. KARTU PARKIR MOTOR (Rp 10.000) */}
+            {/* 1. KARTU PENITIPAN MOTOR (Rp 10.000, Wajib Jumlah Penumpang maks 4) */}
             <div
               className={cn(
                 "rounded-lg border p-5 transition-all duration-150 select-none flex flex-col justify-between gap-5 shadow-card",
@@ -265,7 +550,8 @@ export default function LoketPage() {
                     Penitipan Motor
                   </h2>
                   <p className="text-xs text-[#475569] mt-0.5">
-                    Tarif tetap {formatRupiah(motorPrice)} per sepeda motor
+                    Tarif tetap {formatRupiah(motorPrice)} / motor · Wajib isi
+                    penumpang (maks. 4 orang)
                   </p>
                 </div>
               </div>
@@ -305,7 +591,7 @@ export default function LoketPage() {
               </div>
             </div>
 
-            {/* 2. KARTU PARKIR MOBIL (Harga ditentukan kasir sesuai isi penumpang) */}
+            {/* 2. KARTU PENITIPAN MOBIL (Wajib Jumlah Penumpang + Harga Kasir) */}
             <div
               className={cn(
                 "rounded-lg border p-5 transition-all duration-150 select-none flex flex-col justify-between gap-5 shadow-card",
@@ -337,7 +623,7 @@ export default function LoketPage() {
                     Penitipan Mobil
                   </h2>
                   <p className="text-xs text-[#475569] mt-0.5">
-                    Harga ditentukan kasir berdasarkan isi penumpang mobil
+                    Wajib isi jumlah penumpang · Harga ditentukan kasir
                   </p>
                 </div>
               </div>
@@ -369,7 +655,7 @@ export default function LoketPage() {
                 </div>
 
                 <div className="flex items-center justify-between border-t border-[#E2E8F0]/70 pt-2.5 text-xs">
-                  <span className="text-[#475569]">Tarif Mobil</span>
+                  <span className="text-[#475569]">Subtotal Mobil</span>
                   <span
                     className={cn(
                       "font-display font-bold tabular-nums",
@@ -389,84 +675,202 @@ export default function LoketPage() {
             </div>
           </div>
 
-          {/* PANEL PENENTUAN HARGA MOBIL OLEH KASIR (Otomatis tampil saat Parkir Mobil >= 1) */}
+          {/* PANEL PENUMPANG MOTOR (Wajib Diisi · Maksimal 4 Orang) */}
+          {motorCount > 0 && (
+            <Card className="border-2 border-[#0284C7]/60 bg-white p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#E7F2FF] text-[#006398]">
+                    <Users className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-base font-bold text-[#0F172A]">
+                      Jumlah Penumpang Motor ({motorCount} motor){" "}
+                      <span className="text-[#B91A24]">*</span>
+                    </h3>
+                    <p className="text-xs text-[#475569]">
+                      Wajib diisi untuk pencatatan pengunjung · Maksimal{" "}
+                      {MOTOR_MAX_PASSENGERS} orang.
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-[#FFEDEB] px-2.5 py-0.5 text-[11px] font-bold text-[#B91A24]">
+                  Wajib · Maks. 4 Org
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => adjustMotorPassengers(-1)}
+                    disabled={motorPassengers <= 0}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] disabled:opacity-40"
+                    aria-label="Kurangi penumpang motor"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <div className="relative flex-1">
+                    <Input
+                      id="motor-passengers"
+                      inputMode="numeric"
+                      placeholder="1 - 4 orang"
+                      value={motorPassengersText}
+                      onChange={(e) =>
+                        handleMotorPassengerInput(e.target.value)
+                      }
+                      className={cn(
+                        "h-11 pr-14 text-center font-display text-lg font-bold tabular-nums",
+                        needsMotorPassengers &&
+                          "border-[#F59E0B] focus-visible:ring-[#F59E0B]"
+                      )}
+                    />
+                    <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#64748B]">
+                      orang
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => adjustMotorPassengers(1)}
+                    disabled={motorPassengers >= MOTOR_MAX_PASSENGERS}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#0284C7] bg-[#E7F2FF] text-[#006398] hover:bg-[#D6EBFF] disabled:opacity-40"
+                    aria-label="Tambah penumpang motor"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {MOTOR_PASSENGER_PRESETS.map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setMotorPassengersText(String(num))}
+                      className={cn(
+                        "h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors tabular-nums",
+                        motorPassengers === num
+                          ? "border-[#006398] bg-[#006398] text-white"
+                          : "border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC]"
+                      )}
+                    >
+                      {num} Orang
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {needsMotorPassengers && (
+                <div className="flex items-center gap-2 rounded-md border border-[#F59E0B]/40 bg-[#FFEEDE] px-3.5 py-2 text-xs font-semibold text-[#855300]">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>
+                    Wajib memasukkan jumlah penumpang motor (1–4 orang) sebelum
+                    melanjutkan pembayaran.
+                  </span>
+                </div>
+              )}
+            </Card>
+          )}
+
+          {/* PANEL PENUMPANG & HARGA MOBIL (Wajib Isi Penumpang & Harga Kasir — SERASI dengan Motor) */}
           {carCount > 0 && (
             <Card className="border-2 border-[#0D9488]/60 bg-white p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#CCFBF1] text-[#006A61]">
                     <Users className="h-4 w-4" />
                   </div>
                   <div>
                     <h3 className="font-display text-base font-bold text-[#0F172A]">
-                      Tentukan Harga Penitipan Mobil ({carCount} mobil)
+                      Penumpang & Tarif Penitipan Mobil ({carCount} mobil){" "}
+                      <span className="text-[#B91A24]">*</span>
                     </h3>
                     <p className="text-xs text-[#475569]">
-                      Masukkan jumlah penumpang dan nominal tarif yang
-                      ditentukan kasir.
+                      Wajib isi jumlah penumpang dan tentukan nominal tarif
+                      mobil.
                     </p>
                   </div>
                 </div>
+                <span className="rounded-full bg-[#FFEDEB] px-2.5 py-0.5 text-[11px] font-bold text-[#B91A24]">
+                  Wajib Diisi
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Input Jumlah Isi Penumpang */}
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-[#0F172A]">
-                    Isi Penumpang di Dalam Mobil (Orang)
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                {/* Input Jumlah Penumpang Mobil (Identik & Serasi dengan Motor) */}
+                <div className="space-y-2.5">
+                  <label
+                    htmlFor="car-passengers"
+                    className="text-xs font-semibold text-[#0F172A]"
+                  >
+                    Jumlah Penumpang Mobil{" "}
+                    <span className="text-[#B91A24]">*</span>
                   </label>
-                  <div className="flex items-center justify-between rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 h-12">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() =>
-                        setCarPassengers((p) => Math.max(1, p - 1))
-                      }
-                      className="flex h-8 w-8 items-center justify-center rounded-sm bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9]"
-                      aria-label="Kurangi jumlah penumpang"
+                      onClick={() => adjustCarPassengers(-1)}
+                      disabled={carPassengers <= 0}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] disabled:opacity-40"
+                      aria-label="Kurangi penumpang mobil"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="font-display text-lg font-bold text-[#0F172A] tabular-nums">
-                      {carPassengers} orang
-                    </span>
+                    <div className="relative flex-1">
+                      <Input
+                        id="car-passengers"
+                        inputMode="numeric"
+                        placeholder="Jumlah orang..."
+                        value={carPassengersText}
+                        onChange={(e) =>
+                          handleCarPassengerInput(e.target.value)
+                        }
+                        className={cn(
+                          "h-11 pr-14 text-center font-display text-lg font-bold tabular-nums",
+                          needsCarPassengers &&
+                            "border-[#F59E0B] focus-visible:ring-[#F59E0B]"
+                        )}
+                      />
+                      <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#64748B]">
+                        orang
+                      </span>
+                    </div>
                     <button
                       type="button"
-                      onClick={() =>
-                        setCarPassengers((p) => Math.min(40, p + 1))
-                      }
-                      className="flex h-8 w-8 items-center justify-center rounded-sm bg-white border border-[#0D9488] text-[#006A61] hover:bg-[#CCFBF1]"
-                      aria-label="Tambah jumlah penumpang"
+                      onClick={() => adjustCarPassengers(1)}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#0D9488] bg-[#CCFBF1] text-[#006A61] hover:bg-[#99F6E4]"
+                      aria-label="Tambah penumpang mobil"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {PASSENGER_PRESETS.map((num) => (
+                  <div className="flex flex-wrap gap-1.5">
+                    {CAR_PASSENGER_PRESETS.map((num) => (
                       <button
                         key={num}
                         type="button"
-                        onClick={() => setCarPassengers(num)}
+                        onClick={() => setCarPassengersText(String(num))}
                         className={cn(
-                          "rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors tabular-nums",
+                          "h-9 rounded-full border px-3 text-xs font-semibold transition-colors tabular-nums",
                           carPassengers === num
-                            ? "border-[#0D9488] bg-[#CCFBF1] text-[#006A61]"
-                            : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]"
+                            ? "border-[#006A61] bg-[#006A61] text-white"
+                            : "border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC]"
                         )}
                       >
-                        {num} org
+                        {num} Orang
                       </button>
                     ))}
                   </div>
                 </div>
 
                 {/* Input Bebas Harga Mobil oleh Kasir */}
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <label
                     htmlFor="car-custom-price"
                     className="text-xs font-semibold text-[#0F172A]"
                   >
-                    Total Harga Mobil Ditentukan Kasir (Rp)
+                    Total Harga Mobil Ditentukan Kasir (Rp){" "}
+                    <span className="text-[#B91A24]">*</span>
                   </label>
                   <div className="relative">
                     <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-display text-base font-bold text-[#0F172A]">
@@ -487,21 +891,21 @@ export default function LoketPage() {
                         setCarPriceText(e.target.value.replace(/\D/g, ""))
                       }
                       className={cn(
-                        "h-12 pl-11 font-display text-xl font-bold tabular-nums",
+                        "h-11 pl-11 font-display text-lg font-bold tabular-nums",
                         needsCarPrice &&
                           "border-[#F59E0B] focus-visible:ring-[#F59E0B]"
                       )}
                     />
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  <div className="flex flex-wrap gap-1.5">
                     {CAR_PRICE_PRESETS.map((preset) => (
                       <button
                         key={preset}
                         type="button"
                         onClick={() => setCarPriceText(String(preset))}
                         className={cn(
-                          "rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors tabular-nums",
+                          "h-9 rounded-full border px-3 text-xs font-semibold transition-colors tabular-nums",
                           numericCarPrice === preset
                             ? "border-[#0284C7] bg-[#E7F2FF] text-[#006398]"
                             : "border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F8FAFC]"
@@ -514,12 +918,15 @@ export default function LoketPage() {
                 </div>
               </div>
 
-              {needsCarPrice && (
+              {(needsCarPassengers || needsCarPrice) && (
                 <div className="flex items-center gap-2 rounded-md border border-[#F59E0B]/40 bg-[#FFEEDE] px-3.5 py-2 text-xs font-semibold text-[#855300]">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>
-                    Silakan pilih nominal cepat atau ketik harga penitipan mobil
-                    sesuai isi penumpang terlebih dahulu.
+                    {needsCarPassengers && needsCarPrice
+                      ? "Wajib mengisi jumlah penumpang mobil dan menentukan harga penitipan mobil terlebih dahulu."
+                      : needsCarPassengers
+                        ? "Wajib mengisi jumlah penumpang mobil terlebih dahulu."
+                        : "Silakan pilih nominal cepat atau ketik harga penitipan mobil sesuai isi penumpang."}
                   </span>
                 </div>
               )}
@@ -632,7 +1039,7 @@ export default function LoketPage() {
           <Card className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
               <h2 className="font-display text-base font-bold text-[#0F172A]">
-                Ringkasan Transaksi
+                Ringkasan Penitipan
               </h2>
               <span className="rounded-full bg-[#E7F2FF] px-2.5 py-0.5 text-xs font-bold text-[#006398] tabular-nums">
                 {totalVehicles} kendaraan
@@ -652,7 +1059,21 @@ export default function LoketPage() {
                       <strong className="text-[#0F172A] tabular-nums">
                         {motorCount}x
                       </strong>{" "}
-                      Penitipan Motor
+                      Penitipan Motor{" "}
+                      <span
+                        className={cn(
+                          "text-xs",
+                          motorPassengers > 0
+                            ? "text-[#64748B]"
+                            : "font-semibold text-[#B91A24]"
+                        )}
+                      >
+                        (
+                        {motorPassengers > 0
+                          ? `${motorPassengers} orang`
+                          : "wajib isi penumpang"}
+                        )
+                      </span>
                     </span>
                     <span className="font-semibold text-[#0F172A] tabular-nums">
                       {formatRupiah(motorSubtotal)}
@@ -667,8 +1088,19 @@ export default function LoketPage() {
                         {carCount}x
                       </strong>{" "}
                       Penitipan Mobil{" "}
-                      <span className="text-xs text-[#64748B]">
-                        ({carPassengers} penumpang)
+                      <span
+                        className={cn(
+                          "text-xs",
+                          carPassengers > 0
+                            ? "text-[#64748B]"
+                            : "font-semibold text-[#B91A24]"
+                        )}
+                      >
+                        (
+                        {carPassengers > 0
+                          ? `${carPassengers} orang`
+                          : "wajib isi penumpang"}
+                        )
                       </span>
                     </span>
                     <span
@@ -721,7 +1153,7 @@ export default function LoketPage() {
             <Button
               type="button"
               size="lg"
-              disabled={totalVehicles === 0 || needsCarPrice}
+              disabled={!canCheckout}
               onClick={() => setPaymentOpen(true)}
               className="w-full h-12 text-base font-semibold"
             >
@@ -782,7 +1214,7 @@ export default function LoketPage() {
           <Button
             type="button"
             size="lg"
-            disabled={totalVehicles === 0 || needsCarPrice}
+            disabled={!canCheckout}
             onClick={() => setPaymentOpen(true)}
             className="h-12 px-5 sm:px-7 text-sm sm:text-base font-semibold"
           >

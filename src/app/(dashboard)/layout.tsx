@@ -41,7 +41,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutGrid, allowedRoles: ["admin"] },
   {
     href: "/loket",
-    label: "Loket Tiket",
+    label: "Loket Penitipan",
     icon: Ticket,
     allowedRoles: ["admin", "kasir"],
   },
@@ -275,7 +275,7 @@ export default function DashboardLayout({
               Wedi Awu SIM
             </p>
             <p className="text-[11px] text-[#64748B]">
-              {currentNav?.label || "Loket Tiket"} ·{" "}
+              {currentNav?.label || "Loket Penitipan"} ·{" "}
               {ROLE_LABELS[currentUser.role]}
             </p>
           </div>

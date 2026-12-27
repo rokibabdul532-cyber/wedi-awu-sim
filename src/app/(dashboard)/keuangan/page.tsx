@@ -44,7 +44,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { exportFinanceExcel, exportFinancePDF } from "@/lib/export";
+import {
+  exportFinanceExcel,
+  exportFinancePDF,
+  exportFinanceWord,
+} from "@/lib/export";
 import {
   cn,
   compressImage,
@@ -64,8 +68,8 @@ const EXPENSE_CATEGORIES: CashTransaction["category"][] = [
 
 const ALL_CATEGORIES = [
   "Semua",
-  "Tiket",
-  "Parkir",
+  "Penitipan",
+  "Fasilitas MCK",
   "Sewa Alat",
   "Denda Sewa",
   "Listrik & Air",
@@ -122,11 +126,8 @@ export default function KeuanganPage() {
       .filter((t) => t.type === "expense" && t.paymentMethod !== "cash")
       .reduce((acc, t) => acc + t.amount, 0);
 
-    const baseCash = 18500000;
-    const baseNonCash = 24000000;
-
-    const cashBalance = baseCash + cashIncome - cashExpense;
-    const nonCashBalance = baseNonCash + nonCashIncome - nonCashExpense;
+    const cashBalance = cashIncome - cashExpense;
+    const nonCashBalance = nonCashIncome - nonCashExpense;
 
     return {
       income,
@@ -226,6 +227,17 @@ export default function KeuanganPage() {
             type="button"
             variant="outline"
             onClick={() => {
+              exportFinanceWord(filteredTransactions, summary);
+              toast.success("Buku besar kas Word (.doc) berhasil diunduh.");
+            }}
+          >
+            <FileText className="h-4 w-4 text-[#0284C7]" />
+            Word
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
               exportFinancePDF(filteredTransactions, summary);
               toast.success("Buku besar kas PDF berhasil diunduh.");
             }}
@@ -258,7 +270,7 @@ export default function KeuanganPage() {
             {formatRupiah(summary.income)}
           </p>
           <p className="text-xs text-[#64748B]">
-            Akumulasi tiket, parkir, dan sewa perlengkapan
+            Akumulasi penitipan kendaraan, fasilitas MCK, dan sewa perlengkapan
           </p>
         </Card>
 
@@ -388,74 +400,85 @@ export default function KeuanganPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredTransactions.map((trx) => (
-                <TableRow key={trx.id}>
-                  <TableCell className="whitespace-nowrap text-xs tabular-nums">
-                    <span className="block font-semibold text-[#0F172A]">
-                      {trx.transactionCode}
-                    </span>
-                    <span className="text-[#64748B]">
-                      {formatDateID(trx.occurredAt)} ·{" "}
-                      {formatTimeShort(trx.occurredAt)}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={trx.type === "income" ? "emerald" : "coral"}
-                    >
-                      {trx.type === "income" ? "Masuk" : "Keluar"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    <Badge variant="outline">{trx.category}</Badge>
-                  </TableCell>
-                  <TableCell className="max-w-[280px]">
-                    <p className="truncate font-medium text-[#0F172A]">
-                      {trx.description}
-                    </p>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-xs font-semibold text-[#475569]">
-                    {trx.paymentMethod === "cash"
-                      ? "Tunai"
-                      : trx.paymentMethod === "qris"
-                        ? "QRIS"
-                        : "Transfer"}
-                  </TableCell>
+              {filteredTransactions.length === 0 ? (
+                <TableRow>
                   <TableCell
-                    className={cn(
-                      "text-right font-display font-bold whitespace-nowrap tabular-nums",
-                      trx.type === "income"
-                        ? "text-[#006C49]"
-                        : "text-[#B91A24]"
-                    )}
+                    colSpan={7}
+                    className="py-10 text-center text-sm text-[#64748B]"
                   >
-                    {trx.type === "income" ? "+" : "-"}
-                    {formatRupiah(trx.amount)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-[#475569]">
-                        {trx.staffName}
-                      </span>
-                      {trx.receiptPhotoUrl && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setViewingPhoto({
-                              title: `Nota ${trx.transactionCode}`,
-                              url: trx.receiptPhotoUrl || "",
-                            })
-                          }
-                          className="inline-flex items-center gap-1 rounded-sm bg-[#E7F2FF] px-2 py-1 text-[11px] font-semibold text-[#006398]"
-                        >
-                          <ImageIcon className="h-3 w-3" />
-                          Nota
-                        </button>
-                      )}
-                    </div>
+                    Belum ada catatan transaksi kas yang sesuai filter.
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                filteredTransactions.map((trx) => (
+                  <TableRow key={trx.id}>
+                    <TableCell className="whitespace-nowrap text-xs tabular-nums">
+                      <span className="block font-semibold text-[#0F172A]">
+                        {trx.transactionCode}
+                      </span>
+                      <span className="text-[#64748B]">
+                        {formatDateID(trx.occurredAt)} ·{" "}
+                        {formatTimeShort(trx.occurredAt)}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={trx.type === "income" ? "emerald" : "coral"}
+                      >
+                        {trx.type === "income" ? "Masuk" : "Keluar"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <Badge variant="outline">{trx.category}</Badge>
+                    </TableCell>
+                    <TableCell className="max-w-[280px]">
+                      <p className="truncate font-medium text-[#0F172A]">
+                        {trx.description}
+                      </p>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs font-semibold text-[#475569]">
+                      {trx.paymentMethod === "cash"
+                        ? "Tunai"
+                        : trx.paymentMethod === "qris"
+                          ? "QRIS"
+                          : "Transfer"}
+                    </TableCell>
+                    <TableCell
+                      className={cn(
+                        "text-right font-display font-bold whitespace-nowrap tabular-nums",
+                        trx.type === "income"
+                          ? "text-[#006C49]"
+                          : "text-[#B91A24]"
+                      )}
+                    >
+                      {trx.type === "income" ? "+" : "-"}
+                      {formatRupiah(trx.amount)}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-[#475569]">
+                          {trx.staffName}
+                        </span>
+                        {trx.receiptPhotoUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setViewingPhoto({
+                                title: `Nota ${trx.transactionCode}`,
+                                url: trx.receiptPhotoUrl || "",
+                              })
+                            }
+                            className="inline-flex items-center gap-1 rounded-sm bg-[#E7F2FF] px-2 py-1 text-[11px] font-semibold text-[#006398]"
+                          >
+                            <ImageIcon className="h-3 w-3" />
+                            Nota
+                          </button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

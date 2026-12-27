@@ -477,13 +477,27 @@ export default function SewaPage() {
       {activeTab === "katalog" && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredServices.length === 0 ? (
-            <Card className="md:col-span-2 xl:col-span-3 p-10 text-center space-y-2">
+            <Card className="md:col-span-2 xl:col-span-3 p-10 text-center space-y-3">
               <p className="font-display text-base font-bold text-[#0F172A]">
-                Alat tidak ditemukan
+                {services.length === 0
+                  ? "Katalog alat sewa masih kosong"
+                  : "Alat tidak ditemukan"}
               </p>
               <p className="text-sm text-[#475569]">
-                Coba ubah kata kunci pencarian atau kategori filter.
+                {services.length === 0
+                  ? isAdmin
+                    ? "Tambahkan perlengkapan sewa pertama (misalnya papan surfing, pelampung, gazebo, atau tenda) untuk mulai menyewakan."
+                    : "Hubungi Admin untuk menambahkan daftar alat sewa terlebih dahulu."
+                  : "Coba ubah kata kunci pencarian atau kategori filter."}
               </p>
+              {services.length === 0 && isAdmin && (
+                <div className="pt-1">
+                  <Button type="button" onClick={handleOpenAddService}>
+                    <PackagePlus className="h-4 w-4" />
+                    Tambah Alat Pertama
+                  </Button>
+                </div>
+              )}
             </Card>
           ) : (
             filteredServices.map((item) => {
