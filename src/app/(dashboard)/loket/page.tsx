@@ -39,8 +39,7 @@ import {
 import type { FacilityType, PaymentMethod } from "@/types";
 
 const ORIGIN_CITIES = ["Malang", "Surabaya", "Blitar", "Sidoarjo", "Lainnya"];
-const MOTOR_MAX_PASSENGERS = 4;
-const MOTOR_PASSENGER_PRESETS = [1, 2, 3, 4];
+const MOTOR_PASSENGER_PRESETS = [1, 2, 3, 4, 5, 6];
 const CAR_PASSENGER_PRESETS = [2, 3, 4, 5, 6, 8];
 const CAR_PRICE_PRESETS = [20000, 30000, 40000, 50000, 75000, 100000];
 
@@ -76,10 +75,7 @@ export default function LoketPage() {
 
   const motorPassengers =
     motorCount > 0
-      ? Math.min(
-          MOTOR_MAX_PASSENGERS,
-          Math.max(0, Number(motorPassengersText.replace(/\D/g, "")) || 0)
-        )
+      ? Math.max(0, Number(motorPassengersText.replace(/\D/g, "")) || 0)
       : 0;
 
   const carPassengers =
@@ -205,15 +201,12 @@ export default function LoketPage() {
       setMotorPassengersText("");
       return;
     }
-    const clamped = Math.min(MOTOR_MAX_PASSENGERS, Number(digits));
-    setMotorPassengersText(clamped > 0 ? String(clamped) : "");
+    const parsed = Math.min(99, Number(digits));
+    setMotorPassengersText(parsed > 0 ? String(parsed) : "");
   }
 
   function adjustMotorPassengers(delta: number) {
-    const next = Math.max(
-      0,
-      Math.min(MOTOR_MAX_PASSENGERS, motorPassengers + delta)
-    );
+    const next = Math.max(0, Math.min(99, motorPassengers + delta));
     setMotorPassengersText(next > 0 ? String(next) : "");
   }
 
@@ -272,7 +265,7 @@ export default function LoketPage() {
     setMotorCount(lastOrder.motorCount);
     setMotorPassengersText(
       lastOrder.motorCount > 0 && lastOrder.motorPassengerCount
-        ? String(Math.min(MOTOR_MAX_PASSENGERS, lastOrder.motorPassengerCount))
+        ? String(lastOrder.motorPassengerCount)
         : ""
     );
     setCarCount(lastOrder.carCount);
@@ -367,7 +360,7 @@ export default function LoketPage() {
               Loket Penitipan & Fasilitas MCK
             </h1>
             <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
-              Penitipan motor ({formatRupiah(motorPrice)}, maks. 4 orang),
+              Penitipan motor ({formatRupiah(motorPrice)}, wajib isi penumpang),
               penitipan mobil sesuai penumpang, serta klik cepat fasilitas MCK
               tanpa cetak struk.
             </p>
@@ -551,7 +544,7 @@ export default function LoketPage() {
                   </h2>
                   <p className="text-xs text-[#475569] mt-0.5">
                     Tarif tetap {formatRupiah(motorPrice)} / motor · Wajib isi
-                    penumpang (maks. 4 orang)
+                    jumlah penumpang
                   </p>
                 </div>
               </div>
@@ -675,7 +668,7 @@ export default function LoketPage() {
             </div>
           </div>
 
-          {/* PANEL PENUMPANG MOTOR (Wajib Diisi · Maksimal 4 Orang) */}
+          {/* PANEL PENUMPANG MOTOR (Wajib Diisi) */}
           {motorCount > 0 && (
             <Card className="border-2 border-[#0284C7]/60 bg-white p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
@@ -689,13 +682,12 @@ export default function LoketPage() {
                       <span className="text-[#B91A24]">*</span>
                     </h3>
                     <p className="text-xs text-[#475569]">
-                      Wajib diisi untuk pencatatan pengunjung · Maksimal{" "}
-                      {MOTOR_MAX_PASSENGERS} orang.
+                      Wajib diisi untuk pencatatan jumlah pengunjung motor.
                     </p>
                   </div>
                 </div>
                 <span className="rounded-full bg-[#FFEDEB] px-2.5 py-0.5 text-[11px] font-bold text-[#B91A24]">
-                  Wajib · Maks. 4 Org
+                  Wajib Diisi
                 </span>
               </div>
 
@@ -714,7 +706,7 @@ export default function LoketPage() {
                     <Input
                       id="motor-passengers"
                       inputMode="numeric"
-                      placeholder="1 - 4 orang"
+                      placeholder="Jumlah orang..."
                       value={motorPassengersText}
                       onChange={(e) =>
                         handleMotorPassengerInput(e.target.value)
@@ -732,8 +724,7 @@ export default function LoketPage() {
                   <button
                     type="button"
                     onClick={() => adjustMotorPassengers(1)}
-                    disabled={motorPassengers >= MOTOR_MAX_PASSENGERS}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#0284C7] bg-[#E7F2FF] text-[#006398] hover:bg-[#D6EBFF] disabled:opacity-40"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#0284C7] bg-[#E7F2FF] text-[#006398] hover:bg-[#D6EBFF]"
                     aria-label="Tambah penumpang motor"
                   >
                     <Plus className="h-4 w-4" />
@@ -763,8 +754,8 @@ export default function LoketPage() {
                 <div className="flex items-center gap-2 rounded-md border border-[#F59E0B]/40 bg-[#FFEEDE] px-3.5 py-2 text-xs font-semibold text-[#855300]">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>
-                    Wajib memasukkan jumlah penumpang motor (1–4 orang) sebelum
-                    melanjutkan pembayaran.
+                    Wajib memasukkan jumlah penumpang motor terlebih dahulu
+                    sebelum melanjutkan pembayaran.
                   </span>
                 </div>
               )}
