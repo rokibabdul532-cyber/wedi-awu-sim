@@ -211,6 +211,8 @@ export interface RentalReceiptPayload {
   officerName: string;
   paymentMethod: PaymentMethod;
   totalAmount: number;
+  cashReceived?: number;
+  changeAmount?: number;
   createdAt: string;
   notes?: string;
   items: RentalReceiptItem[];
@@ -239,6 +241,17 @@ function buildEscPosRentalReceipt(data: RentalReceiptPayload): string {
     "--------------------------------",
     `TOTAL     : ${formatRupiah(data.totalAmount)}`,
     `Metode    : ${getPaymentMethodLabel(data.paymentMethod)}`,
+    data.paymentMethod === "cash" &&
+    data.cashReceived &&
+    data.changeAmount &&
+    data.changeAmount > 0
+      ? `Diterima  : ${formatRupiah(data.cashReceived)}`
+      : "",
+    data.paymentMethod === "cash" &&
+    data.changeAmount &&
+    data.changeAmount > 0
+      ? `Kembalian : ${formatRupiah(data.changeAmount)}`
+      : "",
     `Status    : LUNAS`,
     data.notes ? `Catatan   : ${data.notes}` : "",
     "================================",
@@ -289,6 +302,15 @@ export async function printRentalReceipt(
     <div class="divider"></div>
     <div class="row total"><span>TOTAL BAYAR</span><span>${formatRupiah(data.totalAmount)}</span></div>
     <div class="row"><span>Metode</span><span>${getPaymentMethodLabel(data.paymentMethod)}</span></div>
+    ${
+      data.paymentMethod === "cash" &&
+      data.cashReceived &&
+      data.changeAmount &&
+      data.changeAmount > 0
+        ? `<div class="row"><span>Diterima</span><span>${formatRupiah(data.cashReceived)}</span></div>
+           <div class="row bold"><span>Kembalian</span><span>${formatRupiah(data.changeAmount)}</span></div>`
+        : ""
+    }
     <div class="row"><span>Status</span><span class="bold">LUNAS</span></div>
     ${data.notes ? `<div class="muted" style="margin-top:4px;">Catatan: ${data.notes}</div>` : ""}
     <div class="divider"></div>

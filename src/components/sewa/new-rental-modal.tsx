@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import {
+  CheckCircle2,
   IdCard,
   Minus,
   Plus,
@@ -46,6 +47,8 @@ interface NewRentalModalProps {
     customerName: string;
     customerPhone: string;
     paymentMethod: PaymentMethod;
+    cashReceived: number;
+    changeAmount: number;
     notes?: string;
     shouldPrint: boolean;
     preferBluetooth: boolean;
@@ -64,6 +67,7 @@ export function NewRentalModal({
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
+  const [cashInput, setCashInput] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [ktpHandedOver, setKtpHandedOver] = useState(false);
   const [preferBluetooth, setPreferBluetooth] = useState(false);
@@ -73,6 +77,14 @@ export function NewRentalModal({
     (sum, e) => sum + e.service.price * e.quantity * e.durationValue,
     0
   );
+
+  const hasTypedCash = cashInput.trim().length > 0;
+  const numericCash = hasTypedCash
+    ? Math.max(0, Number(cashInput.replace(/\D/g, "")) || 0)
+    : grandTotal;
+  const cashChange = paymentMethod === "cash" ? numericCash - grandTotal : 0;
+  const isCashShort =
+    paymentMethod === "cash" && hasTypedCash && numericCash < grandTotal;
 
   function submitWithPrintOption(shouldPrint: boolean) {
     if (entries.length === 0) {
@@ -89,6 +101,10 @@ export function NewRentalModal({
       );
       return;
     }
+    if (isCashShort) {
+      toast.error("Nominal uang diterima kurang dari total biaya sewa.");
+      return;
+    }
 
     onSubmit({
       items: entries.map((entry) => ({
@@ -99,6 +115,8 @@ export function NewRentalModal({
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
       paymentMethod,
+      cashReceived: paymentMethod === "cash" ? numericCash : grandTotal,
+      changeAmount: paymentMethod === "cash" ? Math.max(0, cashChange) : 0,
       notes: notes.trim() || undefined,
       shouldPrint,
       preferBluetooth,
@@ -107,6 +125,7 @@ export function NewRentalModal({
     setCustomerName("");
     setCustomerPhone("");
     setPaymentMethod("cash");
+    setCashInput("");
     setNotes("");
     setKtpHandedOver(false);
     onOpenChange(false);
@@ -343,7 +362,7 @@ export function NewRentalModal({
             />
           </label>
 
-          {/* Grand Total & Submit */}
+          {/* Grand Total & Kalkulasi Uang Diterima / Kembalian Tunai */}
           <div className="flex items-center justify-between rounded-lg border border-[#0284C7]/30 bg-[#E7F2FF]/60 px-4 py-3">
             <div>
               <span className="text-xs font-semibold text-[#001D31] block">
@@ -358,11 +377,99 @@ export function NewRentalModal({
             </span>
           </div>
 
+          {paymentMethod === "cash" && grandTotal > 0 && (
+            <div className="space-y-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="rental-cash-received" className="text-xs">
+                  Uang Tunai Diterima (kosong = Uang Pas)
+                </Label>
+                {hasTypedCash && (
+                  <button
+                    type="button"
+                    onClick={() => setCashInput("")}
+                    className="text-[11px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+                  >
+                    Uang Pas
+                  </button>
+                )}
+              </div>
+
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-display text-sm font-bold text-[#0F172A]">
+                  Rp
+                </span>
+                <Input
+                  id="rental-cash-received"
+                  inputMode="numeric"
+                  placeholder={grandTotal
+                    .toString()
+                    .replace(/\B(?=(\d{3})+(?!\d))/g, ".")}
+                  value={
+                    hasTypedCash && numericCash > 0
+                      ? numericCash
+                          .toString()
+                          .replace(/\B(?=(\d{3})+(?!\d))/g, ".")
+                      : ""
+                  }
+                  onChange={(e) =>
+                    setCashInput(e.target.value.replace(/\D/g, ""))
+                  }
+                  className="h-11 pl-10 font-display text-lg font-bold tabular-nums bg-white"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: "Uang Pas", val: grandTotal },
+                  { label: "Rp 100.000", val: 100000 },
+                  { label: "Rp 200.000", val: 200000 },
+                  { label: "Rp 500.000", val: 500000 },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => setCashInput(String(chip.val))}
+                    className={cn(
+                      "rounded-full border px-3 py-1 text-xs font-semibold transition-colors tabular-nums",
+                      hasTypedCash && numericCash === chip.val
+                        ? "border-[#0284C7] bg-[#E7F2FF] text-[#006398]"
+                        : "border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9]"
+                    )}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+
+              {isCashShort && (
+                <div className="flex items-center justify-between rounded-md border border-[#EF4444]/30 bg-[#FFEDEB] px-3.5 py-2.5">
+                  <span className="text-xs font-semibold text-[#410004]">
+                    Uang Kurang
+                  </span>
+                  <span className="font-display text-lg font-bold text-[#B91A24] tabular-nums">
+                    {formatRupiah(Math.abs(cashChange))}
+                  </span>
+                </div>
+              )}
+
+              {!isCashShort && cashChange > 0 && (
+                <div className="flex items-center justify-between rounded-md border border-[#10B981]/40 bg-[#BEFFDB] px-3.5 py-2.5">
+                  <span className="text-xs font-semibold text-[#002113]">
+                    Kembalian
+                  </span>
+                  <span className="font-display text-xl font-bold text-[#006C49] tabular-nums">
+                    {formatRupiah(cashChange)}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="space-y-2">
             <Button
               type="submit"
               size="lg"
-              disabled={entries.length === 0 || !ktpHandedOver}
+              disabled={entries.length === 0 || !ktpHandedOver || isCashShort}
               className="w-full"
             >
               <Printer className="h-4 w-4" />
@@ -370,11 +477,13 @@ export function NewRentalModal({
             </Button>
             <Button
               type="button"
-              variant="ghost"
-              disabled={entries.length === 0 || !ktpHandedOver}
+              variant="outline"
+              size="lg"
+              disabled={entries.length === 0 || !ktpHandedOver || isCashShort}
               onClick={() => submitWithPrintOption(false)}
-              className="w-full text-[#475569]"
+              className="w-full font-semibold"
             >
+              <CheckCircle2 className="h-4 w-4 text-[#006C49]" />
               Simpan Tanpa Cetak
             </Button>
           </div>

@@ -234,32 +234,35 @@ export function PaymentSheets({
               </div>
             </div>
 
-            {/* Banner Kembalian */}
-            <div
-              className={cn(
-                "flex items-center justify-between rounded-lg border px-4 py-3.5",
-                isCashEnough
-                  ? "border-[#10B981]/40 bg-[#BEFFDB]"
-                  : "border-[#EF4444]/30 bg-[#FFEDEB]"
-              )}
-            >
-              <span
-                className={cn(
-                  "text-sm font-semibold",
-                  isCashEnough ? "text-[#002113]" : "text-[#410004]"
-                )}
-              >
-                {isCashEnough ? "Kembalian" : "Uang Kurang"}
-              </span>
-              <span
-                className={cn(
-                  "font-display text-2xl font-bold tabular-nums",
-                  isCashEnough ? "text-[#006C49]" : "text-[#B91A24]"
-                )}
-              >
-                {formatRupiah(Math.abs(changeAmount))}
-              </span>
-            </div>
+            {/* Banner Kembalian (tampil nominal kembalian jika uang lebih, atau info Uang Pas / Kurang) */}
+            {!isCashEnough ? (
+              <div className="flex items-center justify-between rounded-lg border border-[#EF4444]/30 bg-[#FFEDEB] px-4 py-3.5">
+                <span className="text-sm font-semibold text-[#410004]">
+                  Uang Kurang
+                </span>
+                <span className="font-display text-2xl font-bold text-[#B91A24] tabular-nums">
+                  {formatRupiah(Math.abs(changeAmount))}
+                </span>
+              </div>
+            ) : changeAmount > 0 ? (
+              <div className="flex items-center justify-between rounded-lg border border-[#10B981]/40 bg-[#BEFFDB] px-4 py-3.5">
+                <span className="text-sm font-semibold text-[#002113]">
+                  Kembalian
+                </span>
+                <span className="font-display text-2xl font-bold text-[#006C49] tabular-nums">
+                  {formatRupiah(changeAmount)}
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between rounded-lg border border-[#10B981]/30 bg-[#ECFDF5] px-4 py-2.5">
+                <span className="text-xs font-semibold text-[#006C49]">
+                  Pembayaran Uang Pas
+                </span>
+                <span className="text-xs font-bold text-[#006C49]">
+                  Tidak ada kembalian
+                </span>
+              </div>
+            )}
 
             {/* Opsi Cetak */}
             <label className="flex items-center justify-between rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#475569] cursor-pointer">
@@ -272,7 +275,7 @@ export function PaymentSheets({
               />
             </label>
 
-            {/* Tombol Aksi */}
+            {/* Tombol Aksi: Pilih Cetak Struk atau Tanpa Cetak */}
             <div className="space-y-2 pt-1">
               <Button
                 type="button"
@@ -286,12 +289,14 @@ export function PaymentSheets({
               </Button>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
+                size="lg"
                 disabled={!isCashEnough || processing}
                 onClick={() => void handleFinalize(false)}
-                className="w-full text-[#475569]"
+                className="w-full font-semibold"
               >
-                Simpan Tanpa Cetak
+                <CheckCircle2 className="h-4 w-4 text-[#006C49]" />
+                {processing ? "Menyimpan..." : "Simpan Tanpa Cetak"}
               </Button>
             </div>
           </div>
@@ -349,7 +354,17 @@ export function PaymentSheets({
               </span>
             </div>
 
-            <div className="space-y-2.5 pt-1">
+            <label className="flex items-center justify-between rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#475569] cursor-pointer">
+              <span>Hubungkan printer thermal Bluetooth (fallback cetak browser)</span>
+              <input
+                type="checkbox"
+                checked={preferBluetooth}
+                onChange={(e) => setPreferBluetooth(e.target.checked)}
+                className="h-4 w-4 accent-[#006398]"
+              />
+            </label>
+
+            <div className="space-y-2 pt-1">
               <Button
                 type="button"
                 variant="emerald"
@@ -358,15 +373,25 @@ export function PaymentSheets({
                 onClick={() => void handleFinalize(true)}
                 className="w-full"
               >
-                <CheckCircle2 className="h-4 w-4" />
-                {processing ? "Memproses..." : "Konfirmasi Sudah Dibayar"}
+                <Printer className="h-4 w-4" />
+                {processing ? "Memproses..." : "Konfirmasi & Cetak Struk"}
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="lg"
+                disabled={processing}
+                onClick={() => void handleFinalize(false)}
+                className="w-full font-semibold"
+              >
+                <CheckCircle2 className="h-4 w-4 text-[#006C49]" />
+                {processing ? "Memproses..." : "Konfirmasi Tanpa Cetak"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
                 onClick={() => onSwitchMethod("cash")}
-                className="w-full"
+                className="w-full text-xs text-[#475569]"
               >
                 Ganti ke Tunai / Transfer Bank
               </Button>
@@ -502,7 +527,17 @@ export function PaymentSheets({
               </span>
             </div>
 
-            <div className="space-y-2.5">
+            <label className="flex items-center justify-between rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#475569] cursor-pointer">
+              <span>Hubungkan printer thermal Bluetooth (fallback cetak browser)</span>
+              <input
+                type="checkbox"
+                checked={preferBluetooth}
+                onChange={(e) => setPreferBluetooth(e.target.checked)}
+                className="h-4 w-4 accent-[#006398]"
+              />
+            </label>
+
+            <div className="space-y-2">
               <Button
                 type="button"
                 variant="emerald"
@@ -511,15 +546,25 @@ export function PaymentSheets({
                 onClick={() => void handleFinalize(true)}
                 className="w-full"
               >
-                <CheckCircle2 className="h-4 w-4" />
-                {processing ? "Memproses..." : "Konfirmasi Sudah Ditransfer"}
+                <Printer className="h-4 w-4" />
+                {processing ? "Memproses..." : "Konfirmasi & Cetak Struk"}
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="lg"
+                disabled={processing}
+                onClick={() => void handleFinalize(false)}
+                className="w-full font-semibold"
+              >
+                <CheckCircle2 className="h-4 w-4 text-[#006C49]" />
+                {processing ? "Memproses..." : "Konfirmasi Tanpa Cetak"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
                 onClick={() => onSwitchMethod("qris")}
-                className="w-full"
+                className="w-full text-xs text-[#475569]"
               >
                 Ganti ke Tunai / QRIS
               </Button>

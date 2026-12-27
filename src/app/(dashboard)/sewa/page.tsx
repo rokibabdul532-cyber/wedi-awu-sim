@@ -874,6 +874,8 @@ export default function SewaPage() {
                   officerName: currentUser?.fullName || "Sari Wulandari",
                   paymentMethod: payload.paymentMethod,
                   totalAmount: grandTotal,
+                  cashReceived: payload.cashReceived,
+                  changeAmount: payload.changeAmount,
                   createdAt: new Date().toISOString(),
                   notes: payload.notes,
                   items: receiptItems,

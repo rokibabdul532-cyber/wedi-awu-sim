@@ -13,7 +13,6 @@ import {
   Minus,
   Pencil,
   Plus,
-  Printer,
   QrCode,
   ReceiptText,
   RotateCcw,
@@ -1148,8 +1147,8 @@ export default function LoketPage() {
               onClick={() => setPaymentOpen(true)}
               className="w-full h-12 text-base font-semibold"
             >
-              <Printer className="h-4 w-4" />
-              Bayar & Cetak Struk
+              <Banknote className="h-4 w-4" />
+              Lanjut Pembayaran
             </Button>
           </Card>
 
@@ -1209,8 +1208,8 @@ export default function LoketPage() {
             onClick={() => setPaymentOpen(true)}
             className="h-12 px-5 sm:px-7 text-sm sm:text-base font-semibold"
           >
-            <Printer className="h-4 w-4" />
-            Bayar & Cetak
+            <Banknote className="h-4 w-4" />
+            Bayar
           </Button>
         </div>
       </div>

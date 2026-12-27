@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, ArrowRight, LifeBuoy, Printer } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  LifeBuoy,
+  Printer,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -38,6 +44,7 @@ export function ReturnRentalModal({
 }: ReturnRentalModalProps) {
   const [condition, setCondition] = useState<ReturnCondition>("baik");
   const [extraFeeText, setExtraFeeText] = useState<string>("0");
+  const [cashPenaltyText, setCashPenaltyText] = useState<string>("");
   const [ktpReturned, setKtpReturned] = useState<boolean>(false);
   const [preferBluetooth, setPreferBluetooth] = useState<boolean>(false);
 
@@ -45,6 +52,7 @@ export function ReturnRentalModal({
     if (open && rental) {
       setCondition("baik");
       setExtraFeeText("0");
+      setCashPenaltyText("");
       setKtpReturned(false);
     }
   }, [open, rental]);
@@ -63,6 +71,13 @@ export function ReturnRentalModal({
 
   const extraFee = Math.max(0, Number(extraFeeText.replace(/\D/g, "")) || 0);
   const totalPenalty = autoLateFee + extraFee;
+  const hasTypedPenaltyCash = cashPenaltyText.trim().length > 0;
+  const numericPenaltyCash = hasTypedPenaltyCash
+    ? Math.max(0, Number(cashPenaltyText.replace(/\D/g, "")) || 0)
+    : totalPenalty;
+  const penaltyChange = numericPenaltyCash - totalPenalty;
+  const isPenaltyCashShort =
+    totalPenalty > 0 && hasTypedPenaltyCash && numericPenaltyCash < totalPenalty;
 
   function handleConditionChange(next: ReturnCondition) {
     setCondition(next);
@@ -232,6 +247,97 @@ export function ReturnRentalModal({
             </span>
           </label>
 
+          {/* Input Uang Diterima & Kembalian Denda (jika ada denda) */}
+          {totalPenalty > 0 && (
+            <div className="space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="penalty-cash"
+                  className="text-xs font-semibold text-[#0F172A]"
+                >
+                  Uang Tunai Diterima (kosong = Uang Pas)
+                </label>
+                {hasTypedPenaltyCash && (
+                  <button
+                    type="button"
+                    onClick={() => setCashPenaltyText("")}
+                    className="text-[11px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+                  >
+                    Uang Pas
+                  </button>
+                )}
+              </div>
+
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-display text-sm font-bold text-[#0F172A]">
+                  Rp
+                </span>
+                <Input
+                  id="penalty-cash"
+                  inputMode="numeric"
+                  placeholder={totalPenalty
+                    .toString()
+                    .replace(/\B(?=(\d{3})+(?!\d))/g, ".")}
+                  value={
+                    hasTypedPenaltyCash && numericPenaltyCash > 0
+                      ? numericPenaltyCash
+                          .toString()
+                          .replace(/\B(?=(\d{3})+(?!\d))/g, ".")
+                      : ""
+                  }
+                  onChange={(e) =>
+                    setCashPenaltyText(e.target.value.replace(/\D/g, ""))
+                  }
+                  className="pl-10 font-display font-bold tabular-nums bg-white"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: "Uang Pas", val: totalPenalty },
+                  { label: "Rp 50.000", val: 50000 },
+                  { label: "Rp 100.000", val: 100000 },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => setCashPenaltyText(String(chip.val))}
+                    className={cn(
+                      "rounded-full border px-3 py-1 text-xs font-semibold transition-colors tabular-nums",
+                      hasTypedPenaltyCash && numericPenaltyCash === chip.val
+                        ? "border-[#0284C7] bg-[#E7F2FF] text-[#006398]"
+                        : "border-[#E2E8F0] bg-white text-[#0F172A] hover:bg-[#F1F5F9]"
+                    )}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+
+              {isPenaltyCashShort && (
+                <div className="flex items-center justify-between rounded-md border border-[#EF4444]/30 bg-[#FFEDEB] px-3.5 py-2">
+                  <span className="text-xs font-semibold text-[#410004]">
+                    Uang Kurang
+                  </span>
+                  <span className="font-display text-base font-bold text-[#B91A24] tabular-nums">
+                    {formatRupiah(Math.abs(penaltyChange))}
+                  </span>
+                </div>
+              )}
+
+              {!isPenaltyCashShort && penaltyChange > 0 && (
+                <div className="flex items-center justify-between rounded-md border border-[#10B981]/40 bg-[#BEFFDB] px-3.5 py-2">
+                  <span className="text-xs font-semibold text-[#002113]">
+                    Kembalian
+                  </span>
+                  <span className="font-display text-lg font-bold text-[#006C49] tabular-nums">
+                    {formatRupiah(penaltyChange)}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Opsi Printer Bluetooth (hanya tampil jika ada denda/biaya tambahan) */}
           {totalPenalty > 0 && (
             <label className="flex items-center justify-between rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-xs text-[#475569] cursor-pointer">
@@ -263,7 +369,7 @@ export function ReturnRentalModal({
                 <Button
                   type="button"
                   size="lg"
-                  disabled={!ktpReturned}
+                  disabled={!ktpReturned || isPenaltyCashShort}
                   onClick={() => handleConfirm(true)}
                   className="w-full"
                 >
@@ -272,11 +378,13 @@ export function ReturnRentalModal({
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
-                  disabled={!ktpReturned}
+                  variant="outline"
+                  size="lg"
+                  disabled={!ktpReturned || isPenaltyCashShort}
                   onClick={() => handleConfirm(false)}
-                  className="w-full text-[#475569]"
+                  className="w-full font-semibold"
                 >
+                  <CheckCircle2 className="h-4 w-4 text-[#006C49]" />
                   Terima Tanpa Cetak
                 </Button>
               </div>
