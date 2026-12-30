@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import {
   AlertCircle,
   Banknote,
+  BatteryCharging,
   Bike,
   Building2,
   CalendarDays,
@@ -106,17 +107,26 @@ export default function LoketPage() {
       kencing: { count: 0, total: 0 },
       bab: { count: 0, total: 0 },
       mandi: { count: 0, total: 0 },
+      cashp: { count: 0, total: 0 },
     };
 
     for (const row of todayRows) {
-      byType[row.type].count += 1;
-      byType[row.type].total += row.unitPrice;
+      if (byType[row.type]) {
+        byType[row.type].count += 1;
+        byType[row.type].total += row.unitPrice;
+      }
     }
 
     const totalCount =
-      byType.kencing.count + byType.bab.count + byType.mandi.count;
+      byType.kencing.count +
+      byType.bab.count +
+      byType.mandi.count +
+      byType.cashp.count;
     const totalRevenue =
-      byType.kencing.total + byType.bab.total + byType.mandi.total;
+      byType.kencing.total +
+      byType.bab.total +
+      byType.mandi.total +
+      byType.cashp.total;
 
     return { byType, totalCount, totalRevenue };
   }, [facilityUsages, todayKey]);
@@ -160,6 +170,16 @@ export default function LoketPage() {
       iconBg: "bg-[#CCFBF1]",
       iconColor: "text-[#006A61]",
       buttonClass: "bg-[#006A61] hover:bg-[#0D9488] text-white",
+    },
+    {
+      type: "cashp",
+      label: "Cas HP",
+      subtitle: "Isi daya HP · 1 klik (+1)",
+      price: tariffs.phoneChargePrice,
+      icon: BatteryCharging,
+      iconBg: "bg-[#BEFFDB]",
+      iconColor: "text-[#006C49]",
+      buttonClass: "bg-[#006C49] hover:bg-[#059669] text-white",
     },
   ];
 
@@ -349,19 +369,19 @@ export default function LoketPage() {
   return (
     <div className="space-y-6 pb-24 xl:pb-6">
       {/* Header Loket Penitipan */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[#E2E8F0] bg-white p-5 shadow-card">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-md bg-[#E7F2FF] text-[#006398]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-card">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-md bg-[#E7F2FF] text-[#006398]">
             <Ticket className="h-6 w-6" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] leading-tight">
-              Loket Penitipan & Fasilitas MCK
+              Loket Penitipan, MCK & Cas HP
             </h1>
             <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
               Penitipan motor ({formatRupiah(motorPrice)}, wajib isi penumpang),
               penitipan mobil sesuai penumpang, serta klik cepat fasilitas MCK
-              tanpa cetak struk.
+              & Cas HP tanpa cetak struk.
             </p>
           </div>
         </div>
@@ -386,12 +406,12 @@ export default function LoketPage() {
         </div>
       </div>
 
-      {/* === FASILITAS MCK: KLIK CEPAT 1+1+1 TANPA CETAK STRUK === */}
+      {/* === FASILITAS MCK & CAS HP: KLIK CEPAT 1+1+1 TANPA CETAK STRUK === */}
       <Card className="p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3.5">
           <div>
             <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A]">
-              Fasilitas MCK — Klik Cepat (+1 Tanpa Cetak Struk)
+              Fasilitas MCK & Cas HP — Klik Cepat (+1 Tanpa Cetak Struk)
             </h2>
             <p className="text-xs text-[#475569]">
               Tinggal klik +1 setiap pengunjung memakai fasilitas; langsung
@@ -399,13 +419,13 @@ export default function LoketPage() {
             </p>
           </div>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#0D9488]/30 bg-[#F0FDFA] px-3.5 py-1.5 text-xs font-bold text-[#006A61] tabular-nums w-fit">
-            <span>Hari Ini: {todayMckStats.totalCount} orang</span>
+            <span>Hari Ini: {todayMckStats.totalCount} kali</span>
             <span>•</span>
             <span>{formatRupiah(todayMckStats.totalRevenue)}</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           {mckItems.map((item) => {
             const Icon = item.icon;
             const stat = todayMckStats.byType[item.type];
@@ -1190,13 +1210,13 @@ export default function LoketPage() {
       </div>
 
       {/* Bar Checkout Bawah Khusus Mobile/Tablet (< xl) */}
-      <div className="xl:hidden fixed bottom-0 left-0 lg:left-[260px] right-0 z-20 border-t border-[#E2E8F0] bg-white/95 backdrop-blur px-4 py-3.5 sm:px-6 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium text-[#475569] tabular-nums">
+      <div className="xl:hidden fixed bottom-0 left-0 lg:left-[260px] right-0 z-20 border-t border-[#E2E8F0] bg-white/95 backdrop-blur px-4 py-3 sm:px-6 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#475569] tabular-nums truncate">
               Total Bayar ({totalVehicles} kendaraan)
             </p>
-            <p className="font-display text-xl font-bold text-[#0F172A] tabular-nums">
+            <p className="font-display text-lg sm:text-xl font-bold text-[#0F172A] tabular-nums truncate">
               {formatRupiah(totalAmount)}
             </p>
           </div>
@@ -1206,7 +1226,7 @@ export default function LoketPage() {
             size="lg"
             disabled={!canCheckout}
             onClick={() => setPaymentOpen(true)}
-            className="h-12 px-5 sm:px-7 text-sm sm:text-base font-semibold"
+            className="h-11 sm:h-12 shrink-0 px-5 sm:px-7 text-sm sm:text-base font-semibold"
           >
             <Banknote className="h-4 w-4" />
             Bayar

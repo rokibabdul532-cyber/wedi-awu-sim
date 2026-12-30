@@ -218,15 +218,15 @@ export default function PengaturanPage() {
           Pengaturan Sistem & Pembayaran
         </h1>
         <p className="text-sm text-[#475569]">
-          Atur tarif penitipan kendaraan & fasilitas MCK, persentase bagi hasil
-          desa, QRIS, rekening bank, serta manajemen akun pekerja.
+          Atur tarif penitipan kendaraan, fasilitas MCK &amp; Cas HP, persentase
+          bagi hasil desa, QRIS, rekening bank, serta manajemen akun pekerja.
         </p>
       </div>
 
       <Tabs defaultValue="tarif" className="w-full">
-        <TabsList className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex">
-          <TabsTrigger value="tarif">Tarif & Bagi Hasil</TabsTrigger>
-          <TabsTrigger value="pembayaran">QRIS & Rekening</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto">
+          <TabsTrigger value="tarif">Tarif &amp; Bagi Hasil</TabsTrigger>
+          <TabsTrigger value="pembayaran">QRIS &amp; Rekening</TabsTrigger>
           <TabsTrigger value="akun">Manajemen Akun</TabsTrigger>
         </TabsList>
 
@@ -236,23 +236,23 @@ export default function PengaturanPage() {
             {/* Tarif Penitipan Kendaraan */}
             <Card className="lg:col-span-7">
               <CardHeader className="border-b border-[#E2E8F0]">
-                <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-                  <Ticket className="h-5 w-5 text-[#0284C7]" />
-                  Tarif Loket Penitipan Kendaraan
+                <CardTitle className="flex items-start gap-2 text-base sm:text-lg">
+                  <Ticket className="h-5 w-5 shrink-0 mt-0.5 text-[#0284C7]" />
+                  <span>Tarif Loket Penitipan Kendaraan</span>
                 </CardTitle>
                 <p className="text-xs text-[#64748B]">
-                  Perubahan tarif penitipan motor & fasilitas MCK langsung
-                  berlaku di halaman Loket Penitipan.
+                  Perubahan tarif penitipan motor, fasilitas MCK &amp; Cas HP
+                  langsung berlaku di halaman Loket Penitipan.
                 </p>
               </CardHeader>
-              <CardContent className="p-5 space-y-4">
-                <div className="grid grid-cols-3 gap-3 text-xs font-bold text-[#475569] border-b border-[#F1F5F9] pb-2">
+              <CardContent className="p-4 sm:p-5 space-y-4">
+                <div className="hidden sm:grid sm:grid-cols-3 gap-3 text-xs font-bold text-[#475569] border-b border-[#F1F5F9] pb-2">
                   <span>Jenis Kendaraan</span>
                   <span>Hari Biasa (Rp)</span>
                   <span>Akhir Pekan (Rp)</span>
                 </div>
 
-                <div className="grid grid-cols-3 items-center gap-3">
+                <div className="space-y-3 sm:space-y-0 sm:grid sm:grid-cols-3 sm:items-center sm:gap-3">
                   <div>
                     <span className="text-sm font-semibold text-[#0F172A] block">
                       Penitipan Motor
@@ -261,22 +261,42 @@ export default function PengaturanPage() {
                       Tarif tetap per motor
                     </span>
                   </div>
-                  <Input
-                    inputMode="numeric"
-                    value={draft.tariffs.motorWeekday}
-                    onChange={(e) =>
-                      updateTariff("motorWeekday", e.target.value)
-                    }
-                    className="font-display font-bold tabular-nums"
-                  />
-                  <Input
-                    inputMode="numeric"
-                    value={draft.tariffs.motorWeekend}
-                    onChange={(e) =>
-                      updateTariff("motorWeekend", e.target.value)
-                    }
-                    className="font-display font-bold tabular-nums"
-                  />
+                  <div className="grid grid-cols-2 gap-3 sm:contents">
+                    <div className="space-y-1 sm:space-y-0">
+                      <Label
+                        htmlFor="motor-weekday"
+                        className="text-xs text-[#475569] sm:hidden"
+                      >
+                        Hari Biasa (Rp)
+                      </Label>
+                      <Input
+                        id="motor-weekday"
+                        inputMode="numeric"
+                        value={draft.tariffs.motorWeekday}
+                        onChange={(e) =>
+                          updateTariff("motorWeekday", e.target.value)
+                        }
+                        className="font-display font-bold tabular-nums"
+                      />
+                    </div>
+                    <div className="space-y-1 sm:space-y-0">
+                      <Label
+                        htmlFor="motor-weekend"
+                        className="text-xs text-[#475569] sm:hidden"
+                      >
+                        Akhir Pekan (Rp)
+                      </Label>
+                      <Input
+                        id="motor-weekend"
+                        inputMode="numeric"
+                        value={draft.tariffs.motorWeekend}
+                        onChange={(e) =>
+                          updateTariff("motorWeekend", e.target.value)
+                        }
+                        className="font-display font-bold tabular-nums"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="rounded-lg border border-[#0D9488]/30 bg-[#F0FDFA] p-3.5 text-xs text-[#006A61] space-y-1">
@@ -290,19 +310,19 @@ export default function PengaturanPage() {
                   </p>
                 </div>
 
-                {/* Tarif Custom Fasilitas MCK (Kencing, BAB, Mandi) */}
+                {/* Tarif Custom Fasilitas MCK & Cas HP */}
                 <div className="border-t border-[#E2E8F0] pt-4 space-y-3">
                   <div>
                     <p className="font-display text-sm font-bold text-[#0F172A]">
-                      Tarif Fasilitas MCK (Klik Cepat Tanpa Struk)
+                      Tarif Fasilitas MCK & Cas HP (Klik Cepat Tanpa Struk)
                     </p>
                     <p className="text-xs text-[#64748B]">
-                      Harga custom per orang untuk tombol klik cepat (+1) di
-                      halaman Loket.
+                      Harga custom untuk tombol klik cepat (+1) di halaman Loket
+                      Penitipan.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <div className="space-y-1.5">
                       <Label htmlFor="mck-kencing">
                         Buang Air Kecil (Rp)
@@ -341,11 +361,27 @@ export default function PengaturanPage() {
                         className="font-display font-bold tabular-nums"
                       />
                     </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="mck-cashp">Cas HP (Rp)</Label>
+                      <Input
+                        id="mck-cashp"
+                        inputMode="numeric"
+                        value={draft.tariffs.phoneChargePrice}
+                        onChange={(e) =>
+                          updateTariff("phoneChargePrice", e.target.value)
+                        }
+                        className="font-display font-bold tabular-nums"
+                      />
+                    </div>
                   </div>
                 </div>
 
                 <div className="pt-2 flex justify-end">
-                  <Button type="button" onClick={handleSaveTariffsAndShare}>
+                  <Button
+                    type="button"
+                    onClick={handleSaveTariffsAndShare}
+                    className="w-full sm:w-auto"
+                  >
                     <Save className="h-4 w-4" />
                     Simpan Tarif
                   </Button>
@@ -397,7 +433,7 @@ export default function PengaturanPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label>Bagian Pengelola (%)</Label>
                     <Input
@@ -456,13 +492,13 @@ export default function PengaturanPage() {
         <TabsContent value="pembayaran" className="space-y-5">
           {/* Baris 1: QRIS + Live Preview */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <Card className="lg:col-span-7 p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 font-display text-base sm:text-lg font-bold text-[#0F172A]">
-                  <QrCode className="h-5 w-5 text-[#0284C7]" />
-                  Unggah & Ganti QRIS Wisata Pantai
+            <Card className="lg:col-span-7 p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 className="flex items-start gap-2 font-display text-base sm:text-lg font-bold text-[#0F172A]">
+                  <QrCode className="h-5 w-5 shrink-0 mt-0.5 text-[#0284C7]" />
+                  <span>Unggah &amp; Ganti QRIS Wisata Pantai</span>
                 </h2>
-                <Badge variant="emerald">
+                <Badge variant="emerald" className="w-fit">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
                   Aktif di 4 Loket
                 </Badge>
@@ -566,10 +602,11 @@ export default function PengaturanPage() {
                 />
               </label>
 
-              <div className="flex flex-wrap justify-end gap-2.5 pt-1">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-1">
                 <Button
                   type="button"
                   variant="outline"
+                  className="w-full sm:w-auto"
                   onClick={() =>
                     setDraft((prev) => ({
                       ...prev,
@@ -580,9 +617,13 @@ export default function PengaturanPage() {
                   <RotateCcw className="h-4 w-4" />
                   Reset ke Bawaan
                 </Button>
-                <Button type="button" onClick={handleSaveQris}>
+                <Button
+                  type="button"
+                  onClick={handleSaveQris}
+                  className="w-full sm:w-auto"
+                >
                   <Save className="h-4 w-4" />
-                  Simpan & Terapkan QRIS
+                  Simpan &amp; Terapkan QRIS
                 </Button>
               </div>
             </Card>
@@ -639,13 +680,13 @@ export default function PengaturanPage() {
 
           {/* Baris 2: Rekening Transfer Bank + Live Preview */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <Card className="lg:col-span-7 p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 font-display text-base sm:text-lg font-bold text-[#0F172A]">
-                  <Building2 className="h-5 w-5 text-[#0284C7]" />
-                  Edit Rekening Transfer Bank
+            <Card className="lg:col-span-7 p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 className="flex items-start gap-2 font-display text-base sm:text-lg font-bold text-[#0F172A]">
+                  <Building2 className="h-5 w-5 shrink-0 mt-0.5 text-[#0284C7]" />
+                  <span>Edit Rekening Transfer Bank</span>
                 </h2>
-                <Badge variant="ocean">
+                <Badge variant="ocean" className="w-fit">
                   {draft.bankAccounts.length} Rekening Tersimpan
                 </Badge>
               </div>
@@ -731,7 +772,11 @@ export default function PengaturanPage() {
               </label>
 
               <div className="flex justify-end">
-                <Button type="button" onClick={handleSaveBank}>
+                <Button
+                  type="button"
+                  onClick={handleSaveBank}
+                  className="w-full sm:w-auto"
+                >
                   <Save className="h-4 w-4" />
                   Simpan Rekening Bank
                 </Button>
@@ -800,7 +845,11 @@ export default function PengaturanPage() {
                   penuh) dan Kasir (loket & penyewaan).
                 </p>
               </div>
-              <Button type="button" onClick={() => setAddUserOpen(true)}>
+              <Button
+                type="button"
+                onClick={() => setAddUserOpen(true)}
+                className="w-full sm:w-auto"
+              >
                 <Plus className="h-4 w-4" />
                 Tambah Akun
               </Button>
@@ -907,10 +956,10 @@ export default function PengaturanPage() {
 
           {/* Edit Kata Sandi Admin & Kelola Kata Sandi Kasir */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <Card className="lg:col-span-7 p-5 space-y-4">
-              <div className="flex items-center justify-between">
+            <Card className="lg:col-span-7 p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#0F172A]">
-                  <KeyRound className="h-5 w-5 text-[#0284C7]" />
+                  <KeyRound className="h-5 w-5 shrink-0 text-[#0284C7]" />
                   Edit Kata Sandi Admin
                 </h3>
                 <Badge variant="ocean">Akun Pengelola</Badge>
@@ -959,7 +1008,9 @@ export default function PengaturanPage() {
                   </div>
                 </div>
                 <div className="flex justify-end">
-                  <Button type="submit">Perbarui Kata Sandi</Button>
+                  <Button type="submit" className="w-full sm:w-auto">
+                    Perbarui Kata Sandi
+                  </Button>
                 </div>
               </form>
             </Card>
@@ -1017,7 +1068,7 @@ export default function PengaturanPage() {
                       </button>
                     ))}
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <Input
                       type="password"
                       placeholder="Sandi baru (min 6)"
@@ -1075,7 +1126,7 @@ export default function PengaturanPage() {
                 onChange={(e) => setNewUserEmail(e.target.value)}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="usr-uname">Username</Label>
                 <Input

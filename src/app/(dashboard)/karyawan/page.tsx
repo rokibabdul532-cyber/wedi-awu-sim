@@ -2,13 +2,18 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  Banknote,
+  Calendar,
   CalendarCheck2,
+  CheckCheck,
   CheckCircle2,
-  Clock,
-  Pencil,
+  History,
+  Info,
   Phone,
   Plus,
+  RotateCcw,
   Trash2,
+  TrendingUp,
   Users,
   Wallet,
 } from "lucide-react";
@@ -27,13 +32,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
@@ -42,96 +40,415 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { cn, formatRupiah } from "@/lib/utils";
-import type { AttendanceStatus, EmployeePayroll, WageScheme } from "@/types";
+import { cn, formatRupiah, formatTimeShort } from "@/lib/utils";
+import type {
+  AttendanceStatus,
+  DailyWagePayment,
+  EmployeePayroll,
+} from "@/types";
 
-function computeBasePay(emp: EmployeePayroll): number {
-  return emp.wageScheme === "daily"
-    ? emp.dailyRate * emp.daysWorked
-    : emp.baseSalary;
+function getTodayYMD(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
-function computeNetPay(emp: EmployeePayroll): number {
-  return Math.max(0, computeBasePay(emp) + emp.bonus - emp.deduction);
+function formatDateLongID(ymd: string): string {
+  const parts = ymd.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return ymd;
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  return d.toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 }
+
+function formatDateShortID(ymd: string): string {
+  const parts = ymd.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return ymd;
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  return d.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+const ATTENDANCE_OPTIONS: Array<{
+  id: AttendanceStatus;
+  label: string;
+  active: string;
+}> = [
+  {
+    id: "hadir",
+    label: "Hadir",
+    active: "border-[#10B981] bg-[#BEFFDB] text-[#006C49]",
+  },
+  {
+    id: "izin",
+    label: "Izin",
+    active: "border-[#F59E0B] bg-[#FFEEDE] text-[#855300]",
+  },
+  {
+    id: "alpha",
+    label: "Alpha",
+    active: "border-[#EF4444] bg-[#FFEDEB] text-[#B91A24]",
+  },
+];
+
+const QUICK_EQUAL_PRESETS = [50000, 75000, 100000, 150000];
 
 export default function KaryawanPage() {
   const {
     employees,
+    transactions,
+    dailyWagePayments,
     addEmployee,
     deleteEmployee,
     updateAttendance,
-    updateEmployeePayroll,
+    saveDailyWagePayment,
+    deleteDailyWagePayment,
   } = useApp();
 
-  const currentMonthLabel = new Date().toLocaleDateString("id-ID", {
-    month: "long",
-    year: "numeric",
-  });
-
-  const [addModalOpen, setAddModalOpen] = useState(false);
-  const [editingPayroll, setEditingPayroll] = useState<EmployeePayroll | null>(
-    null
+  const todayYMD = useMemo(() => getTodayYMD(), []);
+  const currentMonthLabel = useMemo(
+    () =>
+      new Date().toLocaleDateString("id-ID", {
+        month: "long",
+        year: "numeric",
+      }),
+    []
   );
+
+  const [selectedDate, setSelectedDate] = useState<string>(todayYMD);
+  const [equalPayInput, setEqualPayInput] = useState<string>("");
+  const [draftEdits, setDraftEdits] = useState<
+    Record<string, { amount?: string; notes?: string }>
+  >({});
+
+  // Modals
+  const [addModalOpen, setAddModalOpen] = useState(false);
   const [deletingEmployee, setDeletingEmployee] =
     useState<EmployeePayroll | null>(null);
+  const [deletingPayment, setDeletingPayment] =
+    useState<DailyWagePayment | null>(null);
 
-  // Form tambah karyawan
+  // Form tambah karyawan (tanpa gaji tetap — bayaran ditentukan harian oleh Admin)
   const [newName, setNewName] = useState("");
   const [newPosition, setNewPosition] = useState("");
   const [newPhone, setNewPhone] = useState("");
-  const [newScheme, setNewScheme] = useState<WageScheme>("daily");
-  const [newWageAmount, setNewWageAmount] = useState("100000");
 
-  // Form edit bonus / kasbon
-  const [editDays, setEditDays] = useState("22");
-  const [editBonus, setEditBonus] = useState("0");
-  const [editDeduction, setEditDeduction] = useState("0");
+  // Pendapatan harian untuk tanggal terpilih
+  const dailyRevenueSummary = useMemo(() => {
+    const dayIncomeTrx = transactions.filter(
+      (t) => t.type === "income" && t.occurredAt.slice(0, 10) === selectedDate
+    );
 
+    let totalRevenue = 0;
+    let penitipan = 0;
+    let mckDanCasHp = 0;
+    let sewaAlat = 0;
+
+    for (const trx of dayIncomeTrx) {
+      totalRevenue += trx.amount;
+      if (trx.category === "Penitipan") {
+        penitipan += trx.amount;
+      } else if (
+        trx.category === "Fasilitas MCK" ||
+        trx.category === "Cas HP"
+      ) {
+        mckDanCasHp += trx.amount;
+      } else if (
+        trx.category === "Sewa Alat" ||
+        trx.category === "Denda Sewa"
+      ) {
+        sewaAlat += trx.amount;
+      }
+    }
+
+    return {
+      totalRevenue,
+      transactionCount: dayIncomeTrx.length,
+      penitipan,
+      mckDanCasHp,
+      sewaAlat,
+    };
+  }, [selectedDate, transactions]);
+
+  // Map pembayaran untuk tanggal terpilih berdasarkan employeeId
+  const paymentsOnDateMap = useMemo(() => {
+    const map = new Map<string, DailyWagePayment>();
+    for (const p of dailyWagePayments) {
+      if (p.date === selectedDate) {
+        map.set(p.employeeId, p);
+      }
+    }
+    return map;
+  }, [dailyWagePayments, selectedDate]);
+
+  // Ringkasan total diterima per karyawan sepanjang riwayat
+  const employeeHistoryMap = useMemo(() => {
+    const map = new Map<string, { totalPaid: number; paidDays: number }>();
+    for (const p of dailyWagePayments) {
+      if (p.status !== "paid") continue;
+      const prev = map.get(p.employeeId) || { totalPaid: 0, paidDays: 0 };
+      map.set(p.employeeId, {
+        totalPaid: prev.totalPaid + p.amount,
+        paidDays: prev.paidDays + 1,
+      });
+    }
+    return map;
+  }, [dailyWagePayments]);
+
+  function getRowKey(employeeId: string): string {
+    return `${selectedDate}::${employeeId}`;
+  }
+
+  function getAmountDraft(employeeId: string): string {
+    const key = getRowKey(employeeId);
+    if (draftEdits[key]?.amount !== undefined) {
+      return draftEdits[key].amount;
+    }
+    const existing = paymentsOnDateMap.get(employeeId);
+    return existing && existing.amount > 0 ? String(existing.amount) : "";
+  }
+
+  function getNotesDraft(employeeId: string): string {
+    const key = getRowKey(employeeId);
+    if (draftEdits[key]?.notes !== undefined) {
+      return draftEdits[key].notes;
+    }
+    const existing = paymentsOnDateMap.get(employeeId);
+    return existing?.notes ?? "";
+  }
+
+  function setRowDraft(
+    employeeId: string,
+    patch: { amount?: string; notes?: string }
+  ) {
+    const key = getRowKey(employeeId);
+    setDraftEdits((prev) => ({
+      ...prev,
+      [key]: {
+        ...prev[key],
+        ...patch,
+      },
+    }));
+  }
+
+  function clearRowDraft(employeeId: string) {
+    const key = getRowKey(employeeId);
+    setDraftEdits((prev) => {
+      if (!(key in prev)) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }
+
+  // Statistik KPI untuk tanggal terpilih
   const stats = useMemo(() => {
     const presentCount = employees.filter(
       (e) => e.attendanceToday === "hadir"
     ).length;
-    const totalPayroll = employees.reduce(
-      (sum, e) => sum + computeNetPay(e),
-      0
-    );
-    const unpaidCount = employees.filter(
-      (e) => e.paymentStatus === "unpaid"
-    ).length;
+
+    let totalPaidToday = 0;
+    let paidCountToday = 0;
+    let totalPlannedToday = 0;
+    let readyToPayCount = 0;
+
+    for (const emp of employees) {
+      const existing = paymentsOnDateMap.get(emp.id);
+      const isPaid = existing?.status === "paid";
+      const key = `${selectedDate}::${emp.id}`;
+      const rawAmount =
+        draftEdits[key]?.amount !== undefined
+          ? draftEdits[key].amount
+          : existing && existing.amount > 0
+            ? String(existing.amount)
+            : "";
+      const parsedAmount = Number(rawAmount.replace(/\D/g, "")) || 0;
+
+      if (isPaid && existing) {
+        totalPaidToday += existing.amount;
+        paidCountToday += 1;
+        totalPlannedToday += parsedAmount > 0 ? parsedAmount : existing.amount;
+      } else {
+        totalPlannedToday += parsedAmount;
+        if (parsedAmount > 0) {
+          readyToPayCount += 1;
+        }
+      }
+    }
+
+    const netRemaining = dailyRevenueSummary.totalRevenue - totalPaidToday;
+    const totalAllHistoryPaid = dailyWagePayments
+      .filter((p) => p.status === "paid")
+      .reduce((acc, p) => acc + p.amount, 0);
 
     return {
       totalEmployees: employees.length,
       presentCount,
-      totalPayroll,
-      unpaidCount,
+      totalPaidToday,
+      paidCountToday,
+      totalPlannedToday,
+      readyToPayCount,
+      netRemaining,
+      totalAllHistoryPaid,
     };
-  }, [employees]);
+  }, [
+    dailyRevenueSummary.totalRevenue,
+    dailyWagePayments,
+    draftEdits,
+    employees,
+    paymentsOnDateMap,
+    selectedDate,
+  ]);
 
-  function openPayrollEditor(emp: EmployeePayroll) {
-    setEditingPayroll(emp);
-    setEditDays(String(emp.daysWorked));
-    setEditBonus(String(emp.bonus));
-    setEditDeduction(String(emp.deduction));
+  // Daftar riwayat terurut dari tanggal terbaru
+  const sortedHistory = useMemo(() => {
+    return [...dailyWagePayments].sort((a, b) => {
+      if (a.date !== b.date) return b.date.localeCompare(a.date);
+      return (b.paidAt || "").localeCompare(a.paidAt || "");
+    });
+  }, [dailyWagePayments]);
+
+  function handleApplyEqualAmount(overrideAmount?: number) {
+    const numeric =
+      overrideAmount !== undefined
+        ? overrideAmount
+        : Number(equalPayInput.replace(/\D/g, "")) || 0;
+
+    if (numeric <= 0) {
+      toast.error("Masukkan nominal bayaran sama rata terlebih dahulu.");
+      return;
+    }
+
+    const presentEmployees = employees.filter(
+      (e) => e.attendanceToday === "hadir"
+    );
+    const targets = presentEmployees.length > 0 ? presentEmployees : employees;
+
+    if (targets.length === 0) {
+      toast.error("Belum ada karyawan untuk diisi bayarannya.");
+      return;
+    }
+
+    setEqualPayInput(String(numeric));
+    setDraftEdits((prev) => {
+      const next = { ...prev };
+      for (const emp of targets) {
+        const existing = paymentsOnDateMap.get(emp.id);
+        if (existing?.status === "paid") continue;
+        const key = `${selectedDate}::${emp.id}`;
+        next[key] = {
+          ...next[key],
+          amount: String(numeric),
+        };
+      }
+      return next;
+    });
+
+    toast.success(
+      `Nominal ${formatRupiah(numeric)} diterapkan ke ${targets.length} karyawan yang hadir.`
+    );
   }
 
-  function handleSavePayrollEdit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!editingPayroll) return;
-    updateEmployeePayroll(editingPayroll.id, {
-      daysWorked: Math.max(0, Number(editDays) || 0),
-      bonus: Math.max(0, Number(editBonus.replace(/\D/g, "")) || 0),
-      deduction: Math.max(0, Number(editDeduction.replace(/\D/g, "")) || 0),
+  function handlePayEmployee(emp: EmployeePayroll) {
+    const rawAmount = getAmountDraft(emp.id);
+    const amount = Number(rawAmount.replace(/\D/g, "")) || 0;
+    if (amount <= 0) {
+      toast.error(
+        `Masukkan nominal bayaran (Rp) untuk ${emp.employeeName} terlebih dahulu.`
+      );
+      return;
+    }
+
+    const notes = getNotesDraft(emp.id).trim();
+    const existing = paymentsOnDateMap.get(emp.id);
+    const wasPaid = existing?.status === "paid";
+
+    saveDailyWagePayment({
+      date: selectedDate,
+      employeeId: emp.id,
+      amount,
+      dailyRevenueSnapshot: dailyRevenueSummary.totalRevenue,
+      status: "paid",
+      notes: notes || undefined,
     });
-    toast.success(`Rincian gaji ${editingPayroll.employeeName} diperbarui.`);
-    setEditingPayroll(null);
+    clearRowDraft(emp.id);
+
+    toast.success(
+      wasPaid
+        ? `Bayaran ${emp.employeeName} diperbarui menjadi ${formatRupiah(amount)} (sinkron ke Buku Kas).`
+        : `Bayaran ${emp.employeeName} sebesar ${formatRupiah(amount)} dicatat Lunas & masuk Buku Kas.`
+    );
+  }
+
+  function handleCancelEmployeePayment(emp: EmployeePayroll) {
+    const existing = paymentsOnDateMap.get(emp.id);
+    if (!existing) return;
+
+    saveDailyWagePayment({
+      date: selectedDate,
+      employeeId: emp.id,
+      amount: existing.amount,
+      dailyRevenueSnapshot: dailyRevenueSummary.totalRevenue,
+      status: "unpaid",
+      notes: existing.notes,
+    });
+    clearRowDraft(emp.id);
+    toast.success(
+      `Status bayaran ${emp.employeeName} dibatalkan (pengeluaran kas terkait dihapus).`
+    );
+  }
+
+  function handlePayAllFilled() {
+    let paidNow = 0;
+    let totalAmount = 0;
+
+    for (const emp of employees) {
+      const existing = paymentsOnDateMap.get(emp.id);
+      if (existing?.status === "paid") continue;
+      const amount = Number(getAmountDraft(emp.id).replace(/\D/g, "")) || 0;
+      if (amount <= 0) continue;
+
+      const notes = getNotesDraft(emp.id).trim();
+      saveDailyWagePayment({
+        date: selectedDate,
+        employeeId: emp.id,
+        amount,
+        dailyRevenueSnapshot: dailyRevenueSummary.totalRevenue,
+        status: "paid",
+        notes: notes || undefined,
+      });
+      clearRowDraft(emp.id);
+      paidNow += 1;
+      totalAmount += amount;
+    }
+
+    if (paidNow === 0) {
+      toast.error(
+        "Belum ada karyawan berstatus belum dibayar yang diisi nominalnya."
+      );
+      return;
+    }
+
+    toast.success(
+      `${paidNow} karyawan berhasil dibayar lunas (Total ${formatRupiah(totalAmount)} tercatat di Buku Kas).`
+    );
+  }
+
+  function markAllPresent() {
+    if (employees.length === 0) return;
+    employees.forEach((emp) => updateAttendance(emp.id, "hadir"));
+    toast.success("Seluruh karyawan ditandai Hadir.");
   }
 
   function handleAddEmployee(e: React.FormEvent) {
     e.preventDefault();
-    const wage = Number(newWageAmount.replace(/\D/g, "")) || 0;
-    if (!newName.trim() || !newPosition.trim() || wage <= 0) {
-      toast.error("Mohon lengkapi nama, jabatan, dan besaran upah.");
+    if (!newName.trim() || !newPosition.trim()) {
+      toast.error("Mohon lengkapi nama lengkap dan jabatan karyawan.");
       return;
     }
 
@@ -139,10 +456,10 @@ export default function KaryawanPage() {
       employeeName: newName.trim(),
       position: newPosition.trim(),
       phone: newPhone.trim() || "-",
-      wageScheme: newScheme,
-      baseSalary: newScheme === "monthly" ? wage : 0,
-      dailyRate: newScheme === "daily" ? wage : 0,
-      daysWorked: newScheme === "daily" ? 20 : 24,
+      wageScheme: "custom_daily",
+      baseSalary: 0,
+      dailyRate: 0,
+      daysWorked: 0,
       bonus: 0,
       deduction: 0,
       periodMonth: currentMonthLabel,
@@ -152,105 +469,659 @@ export default function KaryawanPage() {
     setNewName("");
     setNewPosition("");
     setNewPhone("");
-    setNewWageAmount("100000");
     setAddModalOpen(false);
-  }
-
-  function markAllPresent() {
-    employees.forEach((emp) => updateAttendance(emp.id, "hadir"));
-    toast.success("Seluruh karyawan ditandai Hadir untuk shift hari ini.");
   }
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-[#0F172A]">
-            Karyawan, Absensi & Penggajian
+            Karyawan &amp; Bayaran Harian
           </h1>
           <p className="text-sm text-[#475569]">
-            Kelola daftar petugas Pantai Wedi Awu, absensi harian, dan
-            perhitungan gaji otomatis (Gaji Pokok + Bonus - Kasbon).
+            Besaran bayaran karyawan mengikuti pendapatan harian pantai dan
+            nominalnya ditentukan langsung oleh Admin.
           </p>
         </div>
 
-        <Button type="button" onClick={() => setAddModalOpen(true)}>
-          <Plus className="h-4 w-4" />
-          Tambah Karyawan
-        </Button>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-1 sm:flex-none items-center justify-between sm:justify-start gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2">
+              <div className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-[#0284C7] shrink-0" />
+                <label
+                  htmlFor="wage-date-picker"
+                  className="text-xs font-semibold text-[#475569] whitespace-nowrap"
+                >
+                  Tanggal:
+                </label>
+              </div>
+              <input
+                id="wage-date-picker"
+                type="date"
+                value={selectedDate}
+                onChange={(e) => {
+                  if (e.target.value) setSelectedDate(e.target.value);
+                }}
+                className="text-sm font-semibold text-[#0F172A] bg-transparent outline-none tabular-nums"
+              />
+            </div>
+
+            {selectedDate !== todayYMD && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="shrink-0"
+                onClick={() => setSelectedDate(todayYMD)}
+              >
+                Hari Ini
+              </Button>
+            )}
+          </div>
+
+          <Button
+            type="button"
+            onClick={() => setAddModalOpen(true)}
+            className="w-full sm:w-auto"
+          >
+            <Plus className="h-4 w-4" />
+            Tambah Karyawan
+          </Button>
+        </div>
       </div>
 
-      {/* 4 Kartu Ringkasan */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <Card className="p-4 space-y-1.5">
+      {/* 4 Kartu Ringkasan Operasional & Bayaran Harian */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <Card className="p-4 space-y-1.5 border-[#10B981]/30 bg-gradient-to-br from-white to-[#F0FDF9]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#475569]">
-              Total Karyawan
+              Pendapatan Hari Ini
             </span>
-            <Users className="h-4 w-4 text-[#0284C7]" />
+            <TrendingUp className="h-4 w-4 text-[#006C49]" />
           </div>
-          <p className="font-display text-2xl font-bold text-[#0F172A] tabular-nums">
-            {stats.totalEmployees} orang
+          <p className="font-display text-xl sm:text-2xl font-bold text-[#006C49] tabular-nums">
+            {formatRupiah(dailyRevenueSummary.totalRevenue)}
           </p>
-          <p className="text-xs text-[#64748B]">Aktif operasional pantai</p>
+          <p className="text-xs text-[#64748B] tabular-nums">
+            {dailyRevenueSummary.transactionCount} transaksi ·{" "}
+            {formatDateShortID(selectedDate)}
+          </p>
         </Card>
 
         <Card className="p-4 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#475569]">
-              Hadir Hari Ini
+              Total Bayaran Dibayar
             </span>
-            <CalendarCheck2 className="h-4 w-4 text-[#006C49]" />
+            <Banknote className="h-4 w-4 text-[#0284C7]" />
           </div>
-          <p className="font-display text-2xl font-bold text-[#006C49] tabular-nums">
-            {stats.presentCount} / {stats.totalEmployees}
+          <p className="font-display text-xl sm:text-2xl font-bold text-[#0284C7] tabular-nums">
+            {formatRupiah(stats.totalPaidToday)}
           </p>
-          <p className="text-xs text-[#64748B]">Shift harian tercatat</p>
+          <p className="text-xs text-[#64748B] tabular-nums">
+            {stats.paidCountToday} dari {stats.totalEmployees} karyawan lunas
+          </p>
         </Card>
 
         <Card className="p-4 space-y-1.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#475569]">
-              Total Penggajian
+              Sisa Pendapatan Harian
             </span>
-            <Wallet className="h-4 w-4 text-[#0D9488]" />
+            <Wallet
+              className={cn(
+                "h-4 w-4",
+                stats.netRemaining < 0 ? "text-[#EF4444]" : "text-[#0D9488]"
+              )}
+            />
+          </div>
+          <p
+            className={cn(
+              "font-display text-xl sm:text-2xl font-bold tabular-nums",
+              stats.netRemaining < 0 ? "text-[#B91A24]" : "text-[#0F172A]"
+            )}
+          >
+            {formatRupiah(stats.netRemaining)}
+          </p>
+          <p className="text-xs text-[#64748B]">
+            Pendapatan − bayaran karyawan lunas
+          </p>
+        </Card>
+
+        <Card className="p-4 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#475569]">
+              Karyawan Hadir
+            </span>
+            <CalendarCheck2 className="h-4 w-4 text-[#0D9488]" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] tabular-nums">
-            {formatRupiah(stats.totalPayroll)}
+            {stats.presentCount} / {stats.totalEmployees} orang
           </p>
-          <p className="text-xs text-[#64748B]">Periode {currentMonthLabel}</p>
-        </Card>
-
-        <Card className="p-4 space-y-1.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#475569]">
-              Belum Dibayar
-            </span>
-            <Clock className="h-4 w-4 text-[#F59E0B]" />
-          </div>
-          <p className="font-display text-2xl font-bold text-[#855300] tabular-nums">
-            {stats.unpaidCount} orang
+          <p className="text-xs text-[#64748B]">
+            {stats.readyToPayCount > 0
+              ? `${stats.readyToPayCount} nominal siap dibayarkan`
+              : "Tentukan bayaran di tabel bawah"}
           </p>
-          <p className="text-xs text-[#64748B]">Menunggu pencairan gaji</p>
         </Card>
       </div>
 
-      {/* Tabs: Daftar Karyawan | Absensi Sederhana | Penggajian (Payroll) */}
-      <Tabs defaultValue="payroll" className="w-full">
-        <TabsList className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex">
+      {/* Tabs: Bayaran Harian | Daftar Karyawan | Riwayat Bayaran */}
+      <Tabs defaultValue="bayaran" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto">
+          <TabsTrigger value="bayaran">Bayaran Harian</TabsTrigger>
           <TabsTrigger value="daftar">Daftar Karyawan</TabsTrigger>
-          <TabsTrigger value="absensi">Absensi Sederhana</TabsTrigger>
-          <TabsTrigger value="payroll">Penggajian (Payroll)</TabsTrigger>
+          <TabsTrigger value="riwayat">Riwayat Bayaran</TabsTrigger>
         </TabsList>
 
-        {/* TAB 1: DAFTAR KARYAWAN */}
+        {/* TAB 1: BAYARAN HARIAN OLEH ADMIN */}
+        <TabsContent value="bayaran" className="space-y-4">
+          <Card>
+            <CardHeader className="border-b border-[#E2E8F0] space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base sm:text-lg">
+                    Penentuan Bayaran Harian — {formatDateLongID(selectedDate)}
+                  </CardTitle>
+                  <p className="text-xs text-[#64748B] mt-0.5">
+                    Rincian pemasukan tanggal ini: Penitipan{" "}
+                    <strong className="text-[#0F172A] tabular-nums">
+                      {formatRupiah(dailyRevenueSummary.penitipan)}
+                    </strong>{" "}
+                    · MCK &amp; Cas HP{" "}
+                    <strong className="text-[#0F172A] tabular-nums">
+                      {formatRupiah(dailyRevenueSummary.mckDanCasHp)}
+                    </strong>{" "}
+                    · Sewa Alat{" "}
+                    <strong className="text-[#0F172A] tabular-nums">
+                      {formatRupiah(dailyRevenueSummary.sewaAlat)}
+                    </strong>
+                  </p>
+                </div>
+
+                {employees.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="oceanOutline"
+                      size="sm"
+                      onClick={markAllPresent}
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      Tandai Semua Hadir
+                    </Button>
+                    {stats.readyToPayCount > 0 && (
+                      <Button
+                        type="button"
+                        variant="emerald"
+                        size="sm"
+                        onClick={handlePayAllFilled}
+                      >
+                        <CheckCheck className="h-4 w-4" />
+                        Bayar Semua Terisi ({stats.readyToPayCount})
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Alat Bantu Isi Nominal Sama Rata */}
+              {employees.length > 0 && (
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold text-[#0F172A]">
+                      Isi Cepat Nominal Sama Rata (Opsional)
+                    </p>
+                    <p className="text-xs text-[#64748B]">
+                      Terapkan nominal yang sama ke karyawan yang hadir, lalu
+                      Anda tetap bisa ubah per orang secara manual di tabel.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full xl:w-auto">
+                    <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
+                      {QUICK_EQUAL_PRESETS.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => handleApplyEqualAmount(preset)}
+                          className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-2 sm:py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#0284C7] hover:bg-[#E0F2FE]/50 hover:text-[#0284C7] transition-colors tabular-nums text-center"
+                        >
+                          {formatRupiah(preset)}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 w-full sm:w-auto">
+                      <div className="relative flex-1 sm:flex-none">
+                        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#64748B]">
+                          Rp
+                        </span>
+                        <Input
+                          inputMode="numeric"
+                          placeholder="Nominal lain..."
+                          value={equalPayInput}
+                          onChange={(e) =>
+                            setEqualPayInput(e.target.value.replace(/\D/g, ""))
+                          }
+                          className="h-9 w-full sm:w-36 pl-8 text-xs font-bold tabular-nums bg-white"
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="shrink-0"
+                        onClick={() => handleApplyEqualAmount()}
+                      >
+                        Terapkan
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </CardHeader>
+
+            <CardContent className="p-0">
+              {employees.length === 0 ? (
+                <div className="py-12 px-6 text-center space-y-3">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#0284C7]">
+                    <Users className="h-6 w-6" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-display text-base font-bold text-[#0F172A]">
+                      Belum Ada Karyawan Terdaftar
+                    </p>
+                    <p className="text-sm text-[#64748B] max-w-md mx-auto">
+                      Tambahkan daftar petugas pantai terlebih dahulu agar Admin
+                      dapat menentukan dan mencatat bayaran harian berdasarkan
+                      pendapatan hari ini.
+                    </p>
+                  </div>
+                  <Button type="button" onClick={() => setAddModalOpen(true)}>
+                    <Plus className="h-4 w-4" />
+                    Tambah Karyawan Pertama
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  {/* Tampilan Kartu Mobile (< md) agar nyaman tanpa scroll horizontal */}
+                  <div className="md:hidden divide-y divide-[#E2E8F0]">
+                    {employees.map((emp) => {
+                      const existing = paymentsOnDateMap.get(emp.id);
+                      const isPaid = existing?.status === "paid";
+                      const amountStr = getAmountDraft(emp.id);
+                      const notesStr = getNotesDraft(emp.id);
+                      const numericAmount =
+                        Number(amountStr.replace(/\D/g, "")) || 0;
+                      const isEditedAfterPaid =
+                        isPaid &&
+                        existing &&
+                        (numericAmount !== existing.amount ||
+                          notesStr.trim() !== (existing.notes || ""));
+
+                      return (
+                        <div key={emp.id} className="p-4 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="font-display font-bold text-[#0F172A] truncate">
+                                {emp.employeeName}
+                              </p>
+                              <p className="text-xs text-[#64748B]">
+                                {emp.position}
+                              </p>
+                            </div>
+                            <Badge
+                              variant={isPaid ? "emerald" : "amber"}
+                              className="shrink-0"
+                            >
+                              <span
+                                className={cn(
+                                  "h-1.5 w-1.5 rounded-full",
+                                  isPaid ? "bg-[#10B981]" : "bg-[#F59E0B]"
+                                )}
+                              />
+                              {isPaid ? "Lunas" : "Belum Dibayar"}
+                            </Badge>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {ATTENDANCE_OPTIONS.map((st) => (
+                              <button
+                                key={st.id}
+                                type="button"
+                                onClick={() => {
+                                  updateAttendance(emp.id, st.id);
+                                  toast.success(
+                                    `Kehadiran ${emp.employeeName}: ${st.label}`
+                                  );
+                                }}
+                                className={cn(
+                                  "h-9 rounded-md border text-xs font-semibold transition-all",
+                                  emp.attendanceToday === st.id
+                                    ? st.active
+                                    : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]"
+                                )}
+                              >
+                                {st.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          <div className="space-y-2">
+                            <div className="relative">
+                              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
+                                Rp
+                              </span>
+                              <Input
+                                inputMode="numeric"
+                                placeholder="Nominal bayaran Admin..."
+                                value={amountStr}
+                                onChange={(e) =>
+                                  setRowDraft(emp.id, {
+                                    amount: e.target.value.replace(/\D/g, ""),
+                                  })
+                                }
+                                className={cn(
+                                  "h-10 pl-9 font-display font-bold tabular-nums",
+                                  isPaid && !isEditedAfterPaid
+                                    ? "border-[#10B981]/50 bg-[#F0FDF9] text-[#006C49]"
+                                    : "bg-white text-[#0F172A]"
+                                )}
+                              />
+                            </div>
+                            {numericAmount > 0 && (
+                              <p className="text-[11px] font-medium text-[#64748B] tabular-nums">
+                                {formatRupiah(numericAmount)}
+                                {dailyRevenueSummary.totalRevenue > 0
+                                  ? ` · ${Math.round((numericAmount / dailyRevenueSummary.totalRevenue) * 100)}% dari pendapatan`
+                                  : ""}
+                              </p>
+                            )}
+                            <Input
+                              placeholder="Catatan opsional (misal: shift penuh)"
+                              value={notesStr}
+                              onChange={(e) =>
+                                setRowDraft(emp.id, {
+                                  notes: e.target.value,
+                                })
+                              }
+                              className="h-9 text-xs bg-white"
+                            />
+                          </div>
+
+                          <div className="flex items-center gap-2 pt-0.5">
+                            {!isPaid ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="emerald"
+                                className="w-full"
+                                onClick={() => handlePayEmployee(emp)}
+                              >
+                                Bayar Lunas
+                              </Button>
+                            ) : (
+                              <>
+                                {isEditedAfterPaid && (
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    className="flex-1"
+                                    onClick={() => handlePayEmployee(emp)}
+                                  >
+                                    Simpan Ubah
+                                  </Button>
+                                )}
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="flex-1"
+                                  onClick={() =>
+                                    handleCancelEmployeePayment(emp)
+                                  }
+                                >
+                                  <RotateCcw className="h-3.5 w-3.5" />
+                                  Batalkan
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Tampilan Tabel Desktop (>= md) */}
+                  <div className="hidden md:block">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Karyawan</TableHead>
+                          <TableHead>Kehadiran</TableHead>
+                          <TableHead className="min-w-[230px]">
+                            Bayaran Ditentukan Admin (Rp)
+                          </TableHead>
+                          <TableHead className="min-w-[170px]">
+                            Catatan (Opsional)
+                          </TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Aksi</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {employees.map((emp) => {
+                          const existing = paymentsOnDateMap.get(emp.id);
+                          const isPaid = existing?.status === "paid";
+                          const amountStr = getAmountDraft(emp.id);
+                          const notesStr = getNotesDraft(emp.id);
+                          const numericAmount =
+                            Number(amountStr.replace(/\D/g, "")) || 0;
+                          const isEditedAfterPaid =
+                            isPaid &&
+                            existing &&
+                            (numericAmount !== existing.amount ||
+                              notesStr.trim() !== (existing.notes || ""));
+
+                          return (
+                            <TableRow key={emp.id}>
+                              <TableCell className="align-top">
+                                <p className="font-display font-bold text-[#0F172A]">
+                                  {emp.employeeName}
+                                </p>
+                                <p className="text-xs text-[#64748B]">
+                                  {emp.position}
+                                </p>
+                              </TableCell>
+
+                              <TableCell className="align-top whitespace-nowrap">
+                                <div className="inline-grid grid-cols-3 gap-1">
+                                  {ATTENDANCE_OPTIONS.map((st) => (
+                                    <button
+                                      key={st.id}
+                                      type="button"
+                                      onClick={() => {
+                                        updateAttendance(emp.id, st.id);
+                                        toast.success(
+                                          `Kehadiran ${emp.employeeName}: ${st.label}`
+                                        );
+                                      }}
+                                      className={cn(
+                                        "h-8 px-2.5 rounded-md border text-xs font-semibold transition-all",
+                                        emp.attendanceToday === st.id
+                                          ? st.active
+                                          : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]"
+                                      )}
+                                    >
+                                      {st.label}
+                                    </button>
+                                  ))}
+                                </div>
+                              </TableCell>
+
+                              <TableCell className="align-top">
+                                <div className="relative">
+                                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
+                                    Rp
+                                  </span>
+                                  <Input
+                                    inputMode="numeric"
+                                    placeholder="0"
+                                    value={amountStr}
+                                    onChange={(e) =>
+                                      setRowDraft(emp.id, {
+                                        amount: e.target.value.replace(
+                                          /\D/g,
+                                          ""
+                                        ),
+                                      })
+                                    }
+                                    className={cn(
+                                      "h-10 pl-9 font-display font-bold tabular-nums",
+                                      isPaid && !isEditedAfterPaid
+                                        ? "border-[#10B981]/50 bg-[#F0FDF9] text-[#006C49]"
+                                        : "bg-white text-[#0F172A]"
+                                    )}
+                                  />
+                                </div>
+                                {numericAmount > 0 && (
+                                  <p className="mt-1 text-[11px] font-medium text-[#64748B] tabular-nums">
+                                    {formatRupiah(numericAmount)}
+                                    {dailyRevenueSummary.totalRevenue > 0
+                                      ? ` · ${Math.round((numericAmount / dailyRevenueSummary.totalRevenue) * 100)}% dari pendapatan`
+                                      : ""}
+                                  </p>
+                                )}
+                              </TableCell>
+
+                              <TableCell className="align-top">
+                                <Input
+                                  placeholder="Misal: Shift penuh / ramai"
+                                  value={notesStr}
+                                  onChange={(e) =>
+                                    setRowDraft(emp.id, {
+                                      notes: e.target.value,
+                                    })
+                                  }
+                                  className="h-10 text-xs bg-white"
+                                />
+                              </TableCell>
+
+                              <TableCell className="align-top whitespace-nowrap">
+                                <Badge variant={isPaid ? "emerald" : "amber"}>
+                                  <span
+                                    className={cn(
+                                      "h-1.5 w-1.5 rounded-full",
+                                      isPaid ? "bg-[#10B981]" : "bg-[#F59E0B]"
+                                    )}
+                                  />
+                                  {isPaid ? "Lunas" : "Belum Dibayar"}
+                                </Badge>
+                                {isPaid && existing?.paidAt && (
+                                  <p className="mt-1 text-[11px] text-[#64748B] tabular-nums">
+                                    Pukul {formatTimeShort(existing.paidAt)}
+                                  </p>
+                                )}
+                              </TableCell>
+
+                              <TableCell className="align-top text-right whitespace-nowrap">
+                                <div className="inline-flex items-center gap-1.5">
+                                  {!isPaid ? (
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="emerald"
+                                      onClick={() => handlePayEmployee(emp)}
+                                    >
+                                      Bayar Lunas
+                                    </Button>
+                                  ) : (
+                                    <>
+                                      {isEditedAfterPaid && (
+                                        <Button
+                                          type="button"
+                                          size="sm"
+                                          onClick={() => handlePayEmployee(emp)}
+                                        >
+                                          Simpan Ubah
+                                        </Button>
+                                      )}
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() =>
+                                          handleCancelEmployeePayment(emp)
+                                        }
+                                      >
+                                        <RotateCcw className="h-3.5 w-3.5" />
+                                        Batalkan
+                                      </Button>
+                                    </>
+                                  )}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+
+                  {/* Ringkasan Kaki Tabel */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-3.5 text-xs">
+                    <p className="text-[#475569]">
+                      Setiap bayaran yang ditandai{" "}
+                      <strong className="text-[#006C49]">Lunas</strong> otomatis
+                      tercatat sebagai pengeluaran{" "}
+                      <strong className="text-[#0F172A]">Gaji Karyawan</strong>{" "}
+                      di halaman Keuangan / Kas.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-4 tabular-nums">
+                      <span className="text-[#475569]">
+                        Rencana Hari Ini:{" "}
+                        <strong className="text-[#0F172A]">
+                          {formatRupiah(stats.totalPlannedToday)}
+                        </strong>
+                      </span>
+                      <span className="text-[#006C49]">
+                        Sudah Lunas:{" "}
+                        <strong className="font-display text-sm">
+                          {formatRupiah(stats.totalPaidToday)}
+                        </strong>
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* TAB 2: DAFTAR KARYAWAN */}
         <TabsContent value="daftar">
           <Card>
-            <CardHeader className="border-b border-[#E2E8F0]">
-              <CardTitle className="text-base sm:text-lg">
-                Daftar Karyawan & Skema Upah
-              </CardTitle>
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0]">
+              <div>
+                <CardTitle className="text-base sm:text-lg">
+                  Daftar Karyawan Operasional
+                </CardTitle>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Semua karyawan menggunakan sistem bayaran harian fleksibel
+                  sesuai pendapatan pantai yang ditentukan Admin.
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setAddModalOpen(true)}
+              >
+                <Plus className="h-4 w-4" />
+                Tambah Karyawan
+              </Button>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
@@ -259,8 +1130,10 @@ export default function KaryawanPage() {
                     <TableHead>Nama Karyawan</TableHead>
                     <TableHead>Jabatan</TableHead>
                     <TableHead>Kontak HP</TableHead>
-                    <TableHead>Skema Upah</TableHead>
-                    <TableHead className="text-right">Tarif / Pokok</TableHead>
+                    <TableHead>Sistem Bayaran</TableHead>
+                    <TableHead className="text-right">
+                      Akumulasi Diterima
+                    </TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
@@ -277,45 +1150,146 @@ export default function KaryawanPage() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    employees.map((emp) => (
-                      <TableRow key={emp.id}>
-                        <TableCell className="font-display font-bold text-[#0F172A]">
-                          {emp.employeeName}
-                        </TableCell>
-                        <TableCell className="text-[#475569]">
-                          {emp.position}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap text-xs text-[#475569] tabular-nums">
-                          <span className="inline-flex items-center gap-1">
-                            <Phone className="h-3.5 w-3.5 text-[#0D9488]" />
-                            {emp.phone}
-                          </span>
+                    employees.map((emp) => {
+                      const hist = employeeHistoryMap.get(emp.id) || {
+                        totalPaid: 0,
+                        paidDays: 0,
+                      };
+                      return (
+                        <TableRow key={emp.id}>
+                          <TableCell className="font-display font-bold text-[#0F172A]">
+                            {emp.employeeName}
+                          </TableCell>
+                          <TableCell className="text-[#475569]">
+                            {emp.position}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-xs text-[#475569] tabular-nums">
+                            <span className="inline-flex items-center gap-1">
+                              <Phone className="h-3.5 w-3.5 text-[#0D9488]" />
+                              {emp.phone}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="teal">
+                              Harian · Sesuai Pendapatan
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right whitespace-nowrap tabular-nums">
+                            <p className="font-display font-bold text-[#0F172A]">
+                              {formatRupiah(hist.totalPaid)}
+                            </p>
+                            <p className="text-[11px] text-[#64748B]">
+                              {hist.paidDays} hari dibayar
+                            </p>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="emerald">Aktif</Badge>
+                          </TableCell>
+                          <TableCell className="text-right whitespace-nowrap">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setDeletingEmployee(emp)}
+                              className="h-8 px-2.5 text-xs text-[#B91A24] border-[#EF4444]/30 hover:bg-[#FFEDEB]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Hapus
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* TAB 3: RIWAYAT BAYARAN HARIAN */}
+        <TabsContent value="riwayat">
+          <Card>
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0]">
+              <div>
+                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                  <History className="h-4 w-4 text-[#0284C7]" />
+                  Riwayat Pembayaran Karyawan Harian
+                </CardTitle>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Catatan seluruh bayaran harian yang sudah ditetapkan Admin
+                  beserta nilai pendapatan pantai pada tanggal tersebut.
+                </p>
+              </div>
+              <Badge variant="ocean" className="self-start sm:self-auto">
+                Total Lunas: {formatRupiah(stats.totalAllHistoryPaid)}
+              </Badge>
+            </CardHeader>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Tanggal</TableHead>
+                    <TableHead>Karyawan</TableHead>
+                    <TableHead className="text-right">
+                      Pendapatan Hari Itu
+                    </TableHead>
+                    <TableHead className="text-right">
+                      Nominal Bayaran
+                    </TableHead>
+                    <TableHead>Catatan</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sortedHistory.length === 0 ? (
+                    <TableRow>
+                      <TableCell
+                        colSpan={7}
+                        className="py-10 text-center text-sm text-[#64748B]"
+                      >
+                        Belum ada riwayat pembayaran harian karyawan.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    sortedHistory.map((item) => (
+                      <TableRow key={item.id}>
+                        <TableCell className="whitespace-nowrap font-semibold text-[#0F172A] tabular-nums">
+                          {formatDateShortID(item.date)}
                         </TableCell>
                         <TableCell>
+                          <p className="font-display font-bold text-[#0F172A]">
+                            {item.employeeName}
+                          </p>
+                          <p className="text-xs text-[#64748B]">
+                            {item.position}
+                          </p>
+                        </TableCell>
+                        <TableCell className="text-right whitespace-nowrap text-xs font-semibold text-[#475569] tabular-nums">
+                          {formatRupiah(item.dailyRevenueSnapshot)}
+                        </TableCell>
+                        <TableCell className="text-right whitespace-nowrap font-display font-bold text-[#0284C7] tabular-nums">
+                          {formatRupiah(item.amount)}
+                        </TableCell>
+                        <TableCell className="text-xs text-[#475569] max-w-[200px] truncate">
+                          {item.notes || "-"}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
                           <Badge
                             variant={
-                              emp.wageScheme === "monthly" ? "ocean" : "teal"
+                              item.status === "paid" ? "emerald" : "amber"
                             }
                           >
-                            {emp.wageScheme === "monthly"
-                              ? "Bulanan"
-                              : "Harian"}
+                            {item.status === "paid" ? "Lunas" : "Dibatalkan"}
                           </Badge>
-                        </TableCell>
-                        <TableCell className="text-right font-display font-bold tabular-nums whitespace-nowrap">
-                          {emp.wageScheme === "monthly"
-                            ? `${formatRupiah(emp.baseSalary)} / bln`
-                            : `${formatRupiah(emp.dailyRate)} / hari`}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="emerald">Aktif</Badge>
                         </TableCell>
                         <TableCell className="text-right whitespace-nowrap">
                           <Button
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={() => setDeletingEmployee(emp)}
+                            onClick={() => setDeletingPayment(item)}
                             className="h-8 px-2.5 text-xs text-[#B91A24] border-[#EF4444]/30 hover:bg-[#FFEDEB]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -330,223 +1304,6 @@ export default function KaryawanPage() {
             </CardContent>
           </Card>
         </TabsContent>
-
-        {/* TAB 2: ABSENSI SEDERHANA */}
-        <TabsContent value="absensi">
-          <Card>
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0]">
-              <div>
-                <CardTitle className="text-base sm:text-lg">
-                  Absensi Harian Petugas
-                </CardTitle>
-                <p className="text-xs text-[#64748B] mt-0.5">
-                  Ketuk status kehadiran hari ini (Hadir / Izin / Alpha).
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="oceanOutline"
-                size="sm"
-                onClick={markAllPresent}
-              >
-                <CheckCircle2 className="h-4 w-4" />
-                Tandai Semua Hadir
-              </Button>
-            </CardHeader>
-
-            <CardContent className="divide-y divide-[#E2E8F0] p-0">
-              {employees.length === 0 ? (
-                <div className="py-10 text-center text-sm text-[#64748B]">
-                  Belum ada karyawan untuk diabsen.
-                </div>
-              ) : (
-                employees.map((emp) => (
-                  <div
-                    key={emp.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4"
-                  >
-                    <div>
-                      <p className="font-display text-sm font-bold text-[#0F172A]">
-                        {emp.employeeName}
-                      </p>
-                      <p className="text-xs text-[#64748B]">
-                        {emp.position} · Akumulasi bulan ini:{" "}
-                        <strong className="tabular-nums">
-                          {emp.daysWorked} hari kerja
-                        </strong>
-                      </p>
-                    </div>
-
-                    <div className="inline-grid grid-cols-3 gap-1.5 w-full sm:w-auto">
-                      {(
-                        [
-                          {
-                            id: "hadir",
-                            label: "Hadir",
-                            active:
-                              "border-[#10B981] bg-[#BEFFDB] text-[#006C49]",
-                          },
-                          {
-                            id: "izin",
-                            label: "Izin",
-                            active:
-                              "border-[#F59E0B] bg-[#FFEEDE] text-[#855300]",
-                          },
-                          {
-                            id: "alpha",
-                            label: "Alpha",
-                            active:
-                              "border-[#EF4444] bg-[#FFEDEB] text-[#B91A24]",
-                          },
-                        ] as Array<{
-                          id: AttendanceStatus;
-                          label: string;
-                          active: string;
-                        }>
-                      ).map((st) => (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() => {
-                            updateAttendance(emp.id, st.id);
-                            toast.success(
-                              `Absensi ${emp.employeeName}: ${st.label}`
-                            );
-                          }}
-                          className={cn(
-                            "h-10 min-w-[76px] rounded-md border text-xs font-semibold transition-all",
-                            emp.attendanceToday === st.id
-                              ? st.active
-                              : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]"
-                          )}
-                        >
-                          {st.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* TAB 3: PENGGAJIAN (PAYROLL) */}
-        <TabsContent value="payroll">
-          <Card>
-            <CardHeader className="border-b border-[#E2E8F0]">
-              <CardTitle className="text-base sm:text-lg">
-                Rekap Penggajian (Payroll) — {currentMonthLabel}
-              </CardTitle>
-              <p className="text-xs text-[#64748B]">
-                Rumus otomatis: Gaji Pokok / (Upah Harian × Hari Kerja) + Bonus
-                − Potongan/Kasbon.
-              </p>
-            </CardHeader>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Karyawan</TableHead>
-                    <TableHead className="text-right">Gaji Pokok</TableHead>
-                    <TableHead className="text-right">Bonus (+)</TableHead>
-                    <TableHead className="text-right">Kasbon (-)</TableHead>
-                    <TableHead className="text-right">Total Diterima</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Aksi</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {employees.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={7}
-                        className="py-10 text-center text-sm text-[#64748B]"
-                      >
-                        Belum ada data penggajian karyawan.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    employees.map((emp) => {
-                      const basePay = computeBasePay(emp);
-                      const netPay = computeNetPay(emp);
-                      const isPaid = emp.paymentStatus === "paid";
-
-                      return (
-                        <TableRow key={emp.id}>
-                          <TableCell>
-                            <p className="font-display font-bold text-[#0F172A]">
-                              {emp.employeeName}
-                            </p>
-                            <p className="text-xs text-[#64748B]">
-                              {emp.position} ·{" "}
-                              {emp.wageScheme === "daily"
-                                ? `${emp.daysWorked} hr × ${formatRupiah(emp.dailyRate)}`
-                                : "Bulanan"}
-                            </p>
-                          </TableCell>
-                          <TableCell className="text-right font-semibold tabular-nums whitespace-nowrap">
-                            {formatRupiah(basePay)}
-                          </TableCell>
-                          <TableCell className="text-right font-semibold text-[#006C49] tabular-nums whitespace-nowrap">
-                            +{formatRupiah(emp.bonus)}
-                          </TableCell>
-                          <TableCell className="text-right font-semibold text-[#B91A24] tabular-nums whitespace-nowrap">
-                            -{formatRupiah(emp.deduction)}
-                          </TableCell>
-                          <TableCell className="text-right font-display font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
-                            {formatRupiah(netPay)}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={isPaid ? "emerald" : "amber"}>
-                              <span
-                                className={cn(
-                                  "h-1.5 w-1.5 rounded-full",
-                                  isPaid ? "bg-[#10B981]" : "bg-[#F59E0B]"
-                                )}
-                              />
-                              {isPaid ? "Lunas" : "Belum"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1.5">
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => openPayrollEditor(emp)}
-                              >
-                                <Pencil className="h-3.5 w-3.5" />
-                                Ubah
-                              </Button>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant={isPaid ? "outline" : "emerald"}
-                                onClick={() => {
-                                  updateEmployeePayroll(emp.id, {
-                                    paymentStatus: isPaid ? "unpaid" : "paid",
-                                  });
-                                  toast.success(
-                                    isPaid
-                                      ? `Status gaji ${emp.employeeName} diubah ke Belum.`
-                                      : `Gaji ${emp.employeeName} (${formatRupiah(netPay)}) ditandai Lunas.`
-                                  );
-                                }}
-                              >
-                                {isPaid ? "Batalkan" : "Bayar Lunas"}
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </TabsContent>
       </Tabs>
 
       {/* Modal Tambah Karyawan */}
@@ -555,7 +1312,9 @@ export default function KaryawanPage() {
           <DialogHeader>
             <DialogTitle>Tambah Karyawan Baru</DialogTitle>
             <DialogDescription>
-              Masukkan data petugas baru beserta skema pengupahan.
+              Masukkan data petugas Pantai Wedi Awu. Nominal bayaran tidak
+              dipatok tetap, melainkan ditentukan Admin setiap hari sesuai
+              pendapatan.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAddEmployee} className="space-y-4">
@@ -570,17 +1329,17 @@ export default function KaryawanPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="emp-pos">Jabatan</Label>
+              <Label htmlFor="emp-pos">Jabatan / Tugas</Label>
               <Input
                 id="emp-pos"
                 required
-                placeholder="Contoh: Petugas Penitipan / Lifeguard"
+                placeholder="Contoh: Petugas Penitipan / Penjaga Pantai"
                 value={newPosition}
                 onChange={(e) => setNewPosition(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="emp-phone">No. HP / WhatsApp</Label>
+              <Label htmlFor="emp-phone">No. HP / WhatsApp (Opsional)</Label>
               <Input
                 id="emp-phone"
                 placeholder="0812-xxxx-xxxx"
@@ -588,105 +1347,19 @@ export default function KaryawanPage() {
                 onChange={(e) => setNewPhone(e.target.value)}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Skema Upah</Label>
-                <Select
-                  value={newScheme}
-                  onValueChange={(v) => setNewScheme(v as WageScheme)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="daily">Harian</SelectItem>
-                    <SelectItem value="monthly">Bulanan</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="emp-wage">
-                  {newScheme === "daily" ? "Tarif / Hari (Rp)" : "Gaji Pokok (Rp)"}
-                </Label>
-                <Input
-                  id="emp-wage"
-                  required
-                  inputMode="numeric"
-                  value={newWageAmount}
-                  onChange={(e) =>
-                    setNewWageAmount(e.target.value.replace(/\D/g, ""))
-                  }
-                  className="font-display font-bold tabular-nums"
-                />
-              </div>
+
+            <div className="rounded-xl border border-[#0284C7]/25 bg-[#E0F2FE]/45 p-3 flex items-start gap-2.5 text-xs text-[#0F172A]">
+              <Info className="h-4 w-4 text-[#0284C7] shrink-0 mt-0.5" />
+              <p>
+                Sistem bayaran bersifat <strong>fleksibel harian</strong>{" "}
+                berdasarkan pendapatan pantai hari itu, dan besarannya langsung
+                ditentukan oleh Admin pada tab{" "}
+                <strong>Bayaran Harian (Admin)</strong>.
+              </p>
             </div>
 
             <Button type="submit" size="lg" className="w-full">
               Simpan Karyawan
-            </Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Modal Edit Bonus / Kasbon */}
-      <Dialog
-        open={Boolean(editingPayroll)}
-        onOpenChange={(open) => {
-          if (!open) setEditingPayroll(null);
-        }}
-      >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              Atur Gaji — {editingPayroll?.employeeName}
-            </DialogTitle>
-            <DialogDescription>
-              Sesuaikan jumlah hari kerja, bonus lembur, atau potongan kasbon.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSavePayrollEdit} className="space-y-4">
-            {editingPayroll?.wageScheme === "daily" && (
-              <div className="space-y-1.5">
-                <Label htmlFor="edit-days">Jumlah Hari Kerja</Label>
-                <Input
-                  id="edit-days"
-                  type="number"
-                  min={0}
-                  max={31}
-                  value={editDays}
-                  onChange={(e) => setEditDays(e.target.value)}
-                  className="tabular-nums font-bold"
-                />
-              </div>
-            )}
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-bonus">
-                Bonus / Insentif Akhir Pekan (Rp)
-              </Label>
-              <Input
-                id="edit-bonus"
-                inputMode="numeric"
-                value={editBonus}
-                onChange={(e) =>
-                  setEditBonus(e.target.value.replace(/\D/g, ""))
-                }
-                className="tabular-nums font-bold"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="edit-deduction">Potongan / Kasbon (Rp)</Label>
-              <Input
-                id="edit-deduction"
-                inputMode="numeric"
-                value={editDeduction}
-                onChange={(e) =>
-                  setEditDeduction(e.target.value.replace(/\D/g, ""))
-                }
-                className="tabular-nums font-bold"
-              />
-            </div>
-            <Button type="submit" size="lg" className="w-full">
-              Simpan Perubahan Gaji
             </Button>
           </form>
         </DialogContent>
@@ -711,7 +1384,8 @@ export default function KaryawanPage() {
             <strong className="text-[#0F172A]">
               {deletingEmployee?.employeeName}
             </strong>{" "}
-            dari daftar pekerja & penggajian?
+            dari daftar pekerja? Riwayat pembayaran yang sudah tercatat akan
+            tetap tersimpan sebagai arsip.
           </p>
           <div className="flex justify-end gap-2 pt-2">
             <Button
@@ -736,6 +1410,57 @@ export default function KaryawanPage() {
             >
               <Trash2 className="h-4 w-4" />
               Hapus Permanen
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal Konfirmasi Hapus Riwayat Bayaran */}
+      <Dialog
+        open={Boolean(deletingPayment)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingPayment(null);
+        }}
+      >
+        <DialogContent className="max-w-md p-6">
+          <DialogHeader>
+            <DialogTitle>Hapus Catatan Bayaran</DialogTitle>
+            <DialogDescription>
+              {deletingPayment?.employeeName} ·{" "}
+              {deletingPayment ? formatDateShortID(deletingPayment.date) : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <p className="text-sm text-[#475569]">
+            Hapus catatan bayaran sebesar{" "}
+            <strong className="text-[#0F172A] tabular-nums">
+              {deletingPayment ? formatRupiah(deletingPayment.amount) : ""}
+            </strong>
+            ? Transaksi pengeluaran Gaji Karyawan terkait di Buku Besar Kas juga
+            akan ikut dihapus.
+          </p>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeletingPayment(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                if (deletingPayment) {
+                  deleteDailyWagePayment(deletingPayment.id);
+                  toast.success(
+                    `Catatan bayaran ${deletingPayment.employeeName} dihapus.`
+                  );
+                  setDeletingPayment(null);
+                }
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+              Hapus Catatan
             </Button>
           </div>
         </DialogContent>

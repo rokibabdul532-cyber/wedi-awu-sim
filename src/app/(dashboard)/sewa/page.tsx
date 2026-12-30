@@ -301,12 +301,13 @@ export default function SewaPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full sm:w-auto">
           {totalCartUnits > 0 && (
             <Button
               type="button"
               variant="oceanOutline"
               onClick={() => setCheckoutOpen(true)}
+              className="w-full sm:w-auto"
             >
               <ShoppingBag className="h-4 w-4" />
               Keranjang ({totalCartUnits})
@@ -317,7 +318,7 @@ export default function SewaPage() {
             <Button
               type="button"
               onClick={handleOpenAddService}
-              className="shrink-0"
+              className="w-full sm:w-auto shrink-0"
             >
               <PackagePlus className="h-4 w-4" />
               Tambah Alat
@@ -388,12 +389,12 @@ export default function SewaPage() {
 
       {/* Bar Filter Tab & Pencarian Lebar Penuh */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="grid grid-cols-3 gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1.5 lg:w-auto lg:min-w-[440px]">
+        <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1 lg:w-auto lg:min-w-[440px]">
           <button
             type="button"
             onClick={() => setActiveTab("katalog")}
             className={cn(
-              "flex h-10 items-center justify-center gap-1.5 rounded-md px-3 text-xs sm:text-sm font-semibold transition-all",
+              "flex min-h-10 flex-wrap items-center justify-center gap-1 rounded-md px-1.5 sm:px-3 py-1.5 text-center text-xs sm:text-sm leading-tight font-semibold transition-all",
               activeTab === "katalog"
                 ? "bg-white text-[#006398] shadow-xs"
                 : "text-[#475569] hover:text-[#0F172A]"
@@ -406,13 +407,13 @@ export default function SewaPage() {
             type="button"
             onClick={() => setActiveTab("disewa")}
             className={cn(
-              "flex h-10 items-center justify-center gap-1.5 rounded-md px-3 text-xs sm:text-sm font-semibold transition-all",
+              "flex min-h-10 flex-wrap items-center justify-center gap-1 rounded-md px-1.5 sm:px-3 py-1.5 text-center text-xs sm:text-sm leading-tight font-semibold transition-all",
               activeTab === "disewa"
                 ? "bg-white text-[#006398] shadow-xs"
                 : "text-[#475569] hover:text-[#0F172A]"
             )}
           >
-            <span>Sedang Disewa</span>
+            <span>Disewa</span>
             <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FFEEDE] px-1.5 text-[11px] font-bold text-[#855300] tabular-nums">
               {activeRentals.length}
             </span>
@@ -422,7 +423,7 @@ export default function SewaPage() {
             type="button"
             onClick={() => setActiveTab("terlambat")}
             className={cn(
-              "flex h-10 items-center justify-center gap-1.5 rounded-md px-3 text-xs sm:text-sm font-semibold transition-all",
+              "flex min-h-10 flex-wrap items-center justify-center gap-1 rounded-md px-1.5 sm:px-3 py-1.5 text-center text-xs sm:text-sm leading-tight font-semibold transition-all",
               activeTab === "terlambat"
                 ? "bg-white text-[#B91A24] shadow-xs"
                 : "text-[#475569] hover:text-[#0F172A]"

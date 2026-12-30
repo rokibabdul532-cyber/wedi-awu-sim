@@ -294,7 +294,7 @@ CREATE POLICY "Kasir dapat mencatat pemasukan harian tiket dan sewa"
   WITH CHECK (
     public.get_current_user_role() = 'kasir'
     AND type = 'income'
-    AND category IN ('Penitipan', 'Fasilitas MCK', 'Sewa Alat', 'Denda Sewa')
+    AND category IN ('Penitipan', 'Fasilitas MCK', 'Cas HP', 'Sewa Alat', 'Denda Sewa')
   );
 
 -- 6. Kebijakan RLS: EMPLOYEES_PAYROLL (Khusus Admin)

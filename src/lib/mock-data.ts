@@ -22,6 +22,7 @@ export const INITIAL_SETTINGS: AppSettings = {
     toiletSmallPrice: 2000,
     toiletLargePrice: 3000,
     showerPrice: 5000,
+    phoneChargePrice: 5000,
   },
   managerSharePct: 70,
   villageSharePct: 30,

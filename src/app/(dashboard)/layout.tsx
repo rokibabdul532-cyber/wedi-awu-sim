@@ -160,7 +160,7 @@ export default function DashboardLayout({
   const isAdmin = currentUser.role === "admin";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col lg:flex-row overflow-x-clip">
       {/* Desktop Sidebar (260px) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:shrink-0 lg:fixed lg:inset-y-0 lg:left-0 z-30 border-r border-[#E2E8F0] bg-white px-4 py-5 justify-between">
         <div className="space-y-6">
@@ -265,16 +265,16 @@ export default function DashboardLayout({
       </aside>
 
       {/* Mobile & Tablet Top Navbar Website + Tombol Hamburger Menu */}
-      <header className="lg:hidden sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E2E8F0] bg-white/95 backdrop-blur px-4 sm:px-6">
-        <Link href={homeHref} className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#E7F2FF] text-[#006398]">
+      <header className="lg:hidden sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-[#E2E8F0] bg-white/95 backdrop-blur px-4 sm:px-6">
+        <Link href={homeHref} className="flex items-center gap-2.5 min-w-0">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#E7F2FF] text-[#006398]">
             <Waves className="h-5 w-5" />
           </div>
-          <div className="leading-tight">
-            <p className="font-display text-sm font-bold text-[#0F172A]">
+          <div className="leading-tight min-w-0">
+            <p className="font-display text-sm font-bold text-[#0F172A] truncate">
               Wedi Awu SIM
             </p>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#64748B] truncate">
               {currentNav?.label || "Loket Penitipan"} ·{" "}
               {ROLE_LABELS[currentUser.role]}
             </p>
@@ -284,7 +284,7 @@ export default function DashboardLayout({
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          className="inline-flex items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] shadow-xs hover:bg-[#F8FAFC]"
+          className="inline-flex shrink-0 items-center gap-2 rounded-md border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] shadow-xs hover:bg-[#F8FAFC]"
           aria-label="Buka menu navigasi website"
         >
           <Menu className="h-4 w-4 text-[#006398]" />

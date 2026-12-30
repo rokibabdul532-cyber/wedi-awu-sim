@@ -30,16 +30,16 @@ export function DashboardCharts({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       {/* Area Chart: Tren Kunjungan (7 Hari Terakhir) */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <div>
-            <CardTitle className="text-base sm:text-lg">
+        <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+          <div className="min-w-0">
+            <CardTitle className="text-base sm:text-lg leading-snug">
               Tren Kunjungan (7 Hari Terakhir)
             </CardTitle>
             <p className="text-xs text-[#64748B] mt-0.5">
-              Rekap total penumpang penitipan motor & mobil 7 hari terakhir
+              Rekap total penumpang penitipan motor &amp; mobil 7 hari terakhir
             </p>
           </div>
-          <span className="rounded-full bg-[#E7F2FF] px-2.5 py-1 text-[11px] font-semibold text-[#006398]">
+          <span className="shrink-0 rounded-full bg-[#E7F2FF] px-2.5 py-1 text-[11px] font-semibold text-[#006398]">
             Harian
           </span>
         </CardHeader>
@@ -108,16 +108,16 @@ export function DashboardCharts({
 
       {/* Bar Chart: Pemasukan vs Pengeluaran (Bulanan) */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <div>
-            <CardTitle className="text-base sm:text-lg">
+        <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+          <div className="min-w-0">
+            <CardTitle className="text-base sm:text-lg leading-snug">
               Pemasukan vs Pengeluaran (Bulanan)
             </CardTitle>
             <p className="text-xs text-[#64748B] mt-0.5">
               Perbandingan arus kas operasional 6 bulan terakhir (dalam Rupiah)
             </p>
           </div>
-          <span className="rounded-full bg-[#B3FFF3] px-2.5 py-1 text-[11px] font-semibold text-[#006A61]">
+          <span className="shrink-0 rounded-full bg-[#B3FFF3] px-2.5 py-1 text-[11px] font-semibold text-[#006A61]">
             Bulanan
           </span>
         </CardHeader>

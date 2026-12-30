@@ -37,7 +37,7 @@ export interface TicketOrder {
   createdAt: string;
 }
 
-export type FacilityType = "kencing" | "bab" | "mandi";
+export type FacilityType = "kencing" | "bab" | "mandi" | "cashp";
 
 export interface FacilityUsageRecord {
   id: string;
@@ -113,6 +113,7 @@ export interface CashTransaction {
   category:
     | "Penitipan"
     | "Fasilitas MCK"
+    | "Cas HP"
     | "Sewa Alat"
     | "Denda Sewa"
     | "Listrik & Air"
@@ -129,7 +130,7 @@ export interface CashTransaction {
   occurredAt: string;
 }
 
-export type WageScheme = "daily" | "monthly";
+export type WageScheme = "daily" | "monthly" | "custom_daily";
 export type AttendanceStatus = "hadir" | "izin" | "alpha";
 
 export interface EmployeePayroll {
@@ -148,6 +149,20 @@ export interface EmployeePayroll {
   paymentStatus: "paid" | "unpaid";
   paidAt?: string;
   isActive: boolean;
+}
+
+export interface DailyWagePayment {
+  id: string;
+  date: string; // YYYY-MM-DD
+  employeeId: string;
+  employeeName: string;
+  position: string;
+  dailyRevenueSnapshot: number;
+  amount: number;
+  status: "paid" | "unpaid";
+  notes?: string;
+  paidAt?: string;
+  transactionId?: string;
 }
 
 export interface VillageDeposit {
@@ -186,6 +201,7 @@ export interface TariffConfig {
   toiletSmallPrice: number;
   toiletLargePrice: number;
   showerPrice: number;
+  phoneChargePrice: number;
 }
 
 export interface QrisConfig {

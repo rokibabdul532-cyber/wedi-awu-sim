@@ -219,63 +219,72 @@ export default function PemasukanDesaPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full md:w-auto">
+          <div className="grid grid-cols-3 sm:flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto px-3"
+              onClick={() => {
+                exportVillageRevenuePDF(villageDeposits, {
+                  periodLabel: revenueCalc.periodTitle,
+                  netRevenue: revenueCalc.netRevenue,
+                  managerPct,
+                  villagePct,
+                  managerAmount: revenueCalc.managerAmount,
+                  villageAmount: revenueCalc.villageAmount,
+                });
+                toast.success("Laporan Pemasukan Desa (PDF) berhasil diunduh.");
+              }}
+            >
+              <FileText className="h-4 w-4 text-[#B91A24]" />
+              PDF
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto px-3"
+              onClick={() => {
+                exportVillageRevenueWord(villageDeposits, {
+                  periodLabel: revenueCalc.periodTitle,
+                  netRevenue: revenueCalc.netRevenue,
+                  managerPct,
+                  villagePct,
+                  managerAmount: revenueCalc.managerAmount,
+                  villageAmount: revenueCalc.villageAmount,
+                });
+                toast.success(
+                  "Laporan Pemasukan Desa (Word) berhasil diunduh."
+                );
+              }}
+            >
+              <FileText className="h-4 w-4 text-[#0284C7]" />
+              Word
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto px-3"
+              onClick={() => {
+                exportVillageRevenueExcel(villageDeposits, {
+                  netRevenue: revenueCalc.netRevenue,
+                  managerPct,
+                  villagePct,
+                  managerAmount: revenueCalc.managerAmount,
+                  villageAmount: revenueCalc.villageAmount,
+                });
+                toast.success("Laporan Pemasukan Desa (Excel) berhasil diunduh.");
+              }}
+            >
+              <FileSpreadsheet className="h-4 w-4 text-[#006C49]" />
+              Excel
+            </Button>
+          </div>
           <Button
             type="button"
-            variant="outline"
-            onClick={() => {
-              exportVillageRevenuePDF(villageDeposits, {
-                periodLabel: revenueCalc.periodTitle,
-                netRevenue: revenueCalc.netRevenue,
-                managerPct,
-                villagePct,
-                managerAmount: revenueCalc.managerAmount,
-                villageAmount: revenueCalc.villageAmount,
-              });
-              toast.success("Laporan Pemasukan Desa (PDF) berhasil diunduh.");
-            }}
+            onClick={openNewDepositModal}
+            className="w-full sm:w-auto"
           >
-            <FileText className="h-4 w-4 text-[#B91A24]" />
-            PDF
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              exportVillageRevenueWord(villageDeposits, {
-                periodLabel: revenueCalc.periodTitle,
-                netRevenue: revenueCalc.netRevenue,
-                managerPct,
-                villagePct,
-                managerAmount: revenueCalc.managerAmount,
-                villageAmount: revenueCalc.villageAmount,
-              });
-              toast.success(
-                "Laporan Pemasukan Desa (Word) berhasil diunduh."
-              );
-            }}
-          >
-            <FileText className="h-4 w-4 text-[#0284C7]" />
-            Word
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              exportVillageRevenueExcel(villageDeposits, {
-                netRevenue: revenueCalc.netRevenue,
-                managerPct,
-                villagePct,
-                managerAmount: revenueCalc.managerAmount,
-                villageAmount: revenueCalc.villageAmount,
-              });
-              toast.success("Laporan Pemasukan Desa (Excel) berhasil diunduh.");
-            }}
-          >
-            <FileSpreadsheet className="h-4 w-4 text-[#006C49]" />
-            Excel
-          </Button>
-          <Button type="button" onClick={openNewDepositModal}>
             <Plus className="h-4 w-4" />
             Catat Setoran Desa
           </Button>
@@ -283,9 +292,9 @@ export default function PemasukanDesaPage() {
       </div>
 
       {/* Bar Filter Periode ala desain pemasukan_desa_bagi_hasil */}
-      <Card className="p-3.5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="inline-grid grid-cols-4 gap-1 rounded-md border border-[#E2E8F0] bg-[#F1F5F9] p-1">
+      <Card className="p-3.5 sm:p-4">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1 w-full xl:w-auto">
             {(
               [
                 { id: "harian", label: "Harian" },
@@ -299,7 +308,7 @@ export default function PemasukanDesaPage() {
                 type="button"
                 onClick={() => setPeriodMode(tab.id)}
                 className={cn(
-                  "rounded-sm px-3 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap",
+                  "rounded-md px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold transition-all text-center",
                   periodMode === tab.id
                     ? "bg-white text-[#006398] shadow-xs"
                     : "text-[#475569] hover:text-[#0F172A]"
@@ -310,26 +319,42 @@ export default function PemasukanDesaPage() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-[#64748B]">Dari</span>
-            <Input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="h-10 w-[148px] text-xs"
-            />
-            <span className="text-xs font-medium text-[#64748B]">Sampai</span>
-            <Input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="h-10 w-[148px] text-xs"
-            />
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full xl:w-auto">
+            <div className="space-y-1 sm:flex sm:items-center sm:gap-2 sm:space-y-0 min-w-0">
+              <label
+                htmlFor="desa-start-date"
+                className="block text-xs font-semibold text-[#64748B]"
+              >
+                Dari
+              </label>
+              <Input
+                id="desa-start-date"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="h-10 w-full sm:w-[148px] text-xs px-2.5 tabular-nums"
+              />
+            </div>
+            <div className="space-y-1 sm:flex sm:items-center sm:gap-2 sm:space-y-0 min-w-0">
+              <label
+                htmlFor="desa-end-date"
+                className="block text-xs font-semibold text-[#64748B]"
+              >
+                Sampai
+              </label>
+              <Input
+                id="desa-end-date"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="h-10 w-full sm:w-[148px] text-xs px-2.5 tabular-nums"
+              />
+            </div>
             <Button
               type="button"
               variant="oceanOutline"
               size="sm"
-              className="h-10 px-4"
+              className="col-span-2 sm:col-span-1 h-10 w-full sm:w-auto px-4"
               onClick={() =>
                 toast.success("Filter periode kalkulasi bagi hasil diterapkan.")
               }
@@ -341,15 +366,15 @@ export default function PemasukanDesaPage() {
       </Card>
 
       {/* Kartu Sorotan Atas: Kalkulasi Bagi Hasil Otomatis */}
-      <Card className="border-2 border-[#0D9488] p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <PieChart className="h-5 w-5 text-[#0D9488]" />
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A]">
+      <Card className="border-2 border-[#0D9488] p-4 sm:p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <PieChart className="h-5 w-5 shrink-0 mt-0.5 text-[#0D9488]" />
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
               Kalkulasi Bagi Hasil Otomatis — {revenueCalc.periodTitle}
             </h2>
           </div>
-          <Badge variant="teal" className="w-fit tabular-nums">
+          <Badge variant="teal" className="w-fit max-w-full tabular-nums">
             {revenueCalc.modeBadge} · {managerPct}% Pengelola · {villagePct}%
             Desa
           </Badge>
@@ -365,7 +390,7 @@ export default function PemasukanDesaPage() {
               {formatRupiah(revenueCalc.netRevenue)}
             </p>
             <p className="text-xs text-[#64748B]">
-              Penitipan, fasilitas MCK & sewa dikurangi operasional
+              Penitipan, fasilitas MCK, Cas HP &amp; sewa dikurangi operasional
             </p>
           </div>
 

@@ -32,6 +32,7 @@ import type {
   AttendanceStatus,
   CashTransaction,
   DailyVisitorPoint,
+  DailyWagePayment,
   EmployeePayroll,
   FacilityType,
   FacilityUsageRecord,
@@ -56,6 +57,7 @@ interface PersistedState {
   rentals: RentalRecord[];
   transactions: CashTransaction[];
   employees: EmployeePayroll[];
+  dailyWagePayments: DailyWagePayment[];
   villageDeposits: VillageDeposit[];
   users: AppUser[];
   settings: AppSettings;
@@ -167,6 +169,7 @@ interface AppContextValue {
   rentals: RentalRecord[];
   transactions: CashTransaction[];
   employees: EmployeePayroll[];
+  dailyWagePayments: DailyWagePayment[];
   villageDeposits: VillageDeposit[];
   users: AppUser[];
   settings: AppSettings;
@@ -208,6 +211,15 @@ interface AppContextValue {
       >
     >
   ) => void;
+  saveDailyWagePayment: (input: {
+    date: string;
+    employeeId: string;
+    amount: number;
+    dailyRevenueSnapshot: number;
+    status: "paid" | "unpaid";
+    notes?: string;
+  }) => void;
+  deleteDailyWagePayment: (paymentId: string) => void;
   addVillageDeposit: (input: NewDepositInput) => void;
   attachDepositReceipt: (depositId: string, photoDataUrl: string) => void;
   updateSettings: (next: AppSettings) => void;
@@ -227,6 +239,7 @@ function getDefaultPersistedState(): PersistedState {
     rentals: INITIAL_RENTALS,
     transactions: INITIAL_TRANSACTIONS,
     employees: INITIAL_EMPLOYEES,
+    dailyWagePayments: [],
     villageDeposits: INITIAL_VILLAGE_DEPOSITS,
     users: INITIAL_USERS,
     settings: INITIAL_SETTINGS,
@@ -721,33 +734,47 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const t = state.settings.tariffs;
       const meta: Record<
         FacilityType,
-        { label: string; price: number; code: string }
+        {
+          label: string;
+          price: number;
+          code: string;
+          category: CashTransaction["category"];
+        }
       > = {
         kencing: {
           label: "Buang Air Kecil",
           price: t.toiletSmallPrice,
           code: "BAK",
+          category: "Fasilitas MCK",
         },
         bab: {
           label: "Buang Air Besar",
           price: t.toiletLargePrice,
           code: "BAB",
+          category: "Fasilitas MCK",
         },
         mandi: {
           label: "Mandi / Bilas",
           price: t.showerPrice,
           code: "MND",
+          category: "Fasilitas MCK",
+        },
+        cashp: {
+          label: "Cas HP",
+          price: t.phoneChargePrice,
+          code: "CHP",
+          category: "Cas HP",
         },
       };
 
       const picked = meta[type];
       const nowIso = new Date().toISOString();
-      const staffName = currentUser?.fullName || "Sari Wulandari";
-      const trxId = generateUniqueId("trx-mck");
-      const trxCode = `MCK-${picked.code}-${Date.now().toString(36).slice(-3).toUpperCase()}${Math.floor(10 + Math.random() * 90)}`;
+      const staffName = currentUser?.fullName || "Kasir Loket";
+      const trxId = generateUniqueId("trx-fas");
+      const trxCode = `FAS-${picked.code}-${Date.now().toString(36).slice(-3).toUpperCase()}${Math.floor(10 + Math.random() * 90)}`;
 
       const usage: FacilityUsageRecord = {
-        id: generateUniqueId("mck"),
+        id: generateUniqueId("fas"),
         transactionId: trxId,
         type,
         label: picked.label,
@@ -760,7 +787,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         id: trxId,
         transactionCode: trxCode,
         type: "income",
-        category: "Fasilitas MCK",
+        category: picked.category,
         description: `1x ${picked.label} (Klik Cepat)`,
         paymentMethod: "cash",
         amount: picked.price,
@@ -773,7 +800,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         void supabase.from("transactions").insert({
           transaction_code: trxCode,
           type: "income",
-          category: "Fasilitas MCK",
+          category: picked.category,
           description: newTrx.description,
           payment_method: "cash",
           amount: picked.price,
@@ -1330,6 +1357,124 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [currentUser?.role]
   );
 
+  const saveDailyWagePayment = useCallback(
+    (input: {
+      date: string;
+      employeeId: string;
+      amount: number;
+      dailyRevenueSnapshot: number;
+      status: "paid" | "unpaid";
+      notes?: string;
+    }) => {
+      if (currentUser?.role !== "admin") return;
+      const emp = state.employees.find((e) => e.id === input.employeeId);
+      if (!emp) return;
+
+      const safeAmount = Math.max(0, Math.round(input.amount));
+      const nowIso = new Date().toISOString();
+      const staffName = currentUser?.fullName || "Admin Wedi Awu";
+      const willRecordCashExpense = input.status === "paid" && safeAmount > 0;
+      const trxId = willRecordCashExpense
+        ? generateUniqueId("trx-gaji")
+        : undefined;
+      const trxCode = willRecordCashExpense
+        ? `GJ-${input.date.replace(/-/g, "").slice(2)}-${Math.floor(100 + Math.random() * 900)}`
+        : "";
+      const trxDescription = `Bayaran harian ${emp.employeeName} (${input.date})${input.notes?.trim() ? ` · ${input.notes.trim()}` : ""}`;
+
+      if (willRecordCashExpense && supabaseConnected) {
+        const supabase = createClient();
+        void supabase.from("transactions").insert({
+          transaction_code: trxCode,
+          type: "expense",
+          category: "Gaji Karyawan",
+          description: trxDescription,
+          payment_method: "cash",
+          amount: safeAmount,
+          staff_name: staffName,
+          occurred_at: nowIso,
+        });
+      }
+
+      setState((prev) => {
+        const existingList = prev.dailyWagePayments || [];
+        const existing = existingList.find(
+          (p) => p.date === input.date && p.employeeId === input.employeeId
+        );
+
+        let nextTransactions = prev.transactions;
+        let nextTrxId = existing?.transactionId;
+
+        // Jika sebelumnya sudah masuk kas, hapus dulu agar nominal terbaru akurat atau saat dibatalkan
+        if (existing?.transactionId) {
+          nextTransactions = nextTransactions.filter(
+            (t) => t.id !== existing.transactionId
+          );
+          nextTrxId = undefined;
+        }
+
+        if (willRecordCashExpense && trxId) {
+          const newTrx: CashTransaction = {
+            id: trxId,
+            transactionCode: trxCode,
+            type: "expense",
+            category: "Gaji Karyawan",
+            description: trxDescription,
+            paymentMethod: "cash",
+            amount: safeAmount,
+            staffName,
+            occurredAt: nowIso,
+          };
+          nextTransactions = [newTrx, ...nextTransactions];
+          nextTrxId = trxId;
+        }
+
+        const record: DailyWagePayment = {
+          id: existing?.id || generateUniqueId("wage"),
+          date: input.date,
+          employeeId: emp.id,
+          employeeName: emp.employeeName,
+          position: emp.position,
+          dailyRevenueSnapshot: input.dailyRevenueSnapshot,
+          amount: safeAmount,
+          status: input.status,
+          notes: input.notes?.trim() || undefined,
+          paidAt: input.status === "paid" ? nowIso : undefined,
+          transactionId: nextTrxId,
+        };
+
+        const nextWages = existing
+          ? existingList.map((p) => (p.id === existing.id ? record : p))
+          : [record, ...existingList];
+
+        return {
+          ...prev,
+          dailyWagePayments: nextWages,
+          transactions: nextTransactions,
+        };
+      });
+    },
+    [currentUser?.fullName, currentUser?.role, state.employees, supabaseConnected]
+  );
+
+  const deleteDailyWagePayment = useCallback(
+    (paymentId: string) => {
+      if (currentUser?.role !== "admin") return;
+      setState((prev) => {
+        const list = prev.dailyWagePayments || [];
+        const target = list.find((p) => p.id === paymentId);
+        return {
+          ...prev,
+          dailyWagePayments: list.filter((p) => p.id !== paymentId),
+          transactions: target?.transactionId
+            ? prev.transactions.filter((t) => t.id !== target.transactionId)
+            : prev.transactions,
+        };
+      });
+    },
+    [currentUser?.role]
+  );
+
   const addVillageDeposit = useCallback(
     (input: NewDepositInput) => {
       if (currentUser?.role !== "admin") return;
@@ -1621,6 +1766,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       rentals: state.rentals,
       transactions: state.transactions,
       employees: state.employees,
+      dailyWagePayments: state.dailyWagePayments || [],
       villageDeposits: state.villageDeposits,
       users: state.users,
       settings: state.settings,
@@ -1640,6 +1786,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteEmployee,
       updateAttendance,
       updateEmployeePayroll,
+      saveDailyWagePayment,
+      deleteDailyWagePayment,
       addVillageDeposit,
       attachDepositReceipt,
       updateSettings,
@@ -1671,6 +1819,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteEmployee,
       updateAttendance,
       updateEmployeePayroll,
+      saveDailyWagePayment,
+      deleteDailyWagePayment,
       addVillageDeposit,
       attachDepositReceipt,
       updateSettings,

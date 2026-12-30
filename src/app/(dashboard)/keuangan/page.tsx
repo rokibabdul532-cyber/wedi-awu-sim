@@ -5,11 +5,8 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   Banknote,
-  Camera,
-  CheckCircle2,
   FileSpreadsheet,
   FileText,
-  Image as ImageIcon,
   Plus,
   Search,
   Smartphone,
@@ -49,13 +46,7 @@ import {
   exportFinancePDF,
   exportFinanceWord,
 } from "@/lib/export";
-import {
-  cn,
-  compressImage,
-  formatDateID,
-  formatRupiah,
-  formatTimeShort,
-} from "@/lib/utils";
+import { cn, formatDateID, formatRupiah, formatTimeShort } from "@/lib/utils";
 import type { CashTransaction, PaymentMethod } from "@/types";
 
 const EXPENSE_CATEGORIES: CashTransaction["category"][] = [
@@ -70,6 +61,7 @@ const ALL_CATEGORIES = [
   "Semua",
   "Penitipan",
   "Fasilitas MCK",
+  "Cas HP",
   "Sewa Alat",
   "Denda Sewa",
   "Listrik & Air",
@@ -89,20 +81,13 @@ export default function KeuanganPage() {
   const [categoryFilter, setCategoryFilter] = useState("Semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [expenseModalOpen, setExpenseModalOpen] = useState(false);
-  const [viewingPhoto, setViewingPhoto] = useState<{
-    title: string;
-    url: string;
-  } | null>(null);
 
-  // State form pengeluaran baru
+  // State form pengeluaran baru (tanpa upload gambar/nota)
   const [expCategory, setExpCategory] =
     useState<CashTransaction["category"]>("Kebersihan");
   const [expDescription, setExpDescription] = useState("");
   const [expAmount, setExpAmount] = useState("");
   const [expMethod, setExpMethod] = useState<PaymentMethod>("cash");
-  const [expPhotoUrl, setExpPhotoUrl] = useState("");
-  const [expCompressionText, setExpCompressionText] = useState("");
-  const [compressing, setCompressing] = useState(false);
 
   const summary = useMemo(() => {
     const income = transactions
@@ -153,24 +138,6 @@ export default function KeuanganPage() {
     });
   }, [transactions, typeFilter, categoryFilter, searchQuery]);
 
-  async function handleReceiptUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setCompressing(true);
-    try {
-      const res = await compressImage(file, 150);
-      setExpPhotoUrl(res.dataUrl);
-      setExpCompressionText(
-        `Nota dikompresi: ${res.originalKB} KB → ${res.compressedKB} KB`
-      );
-      toast.success(
-        `Foto nota siap (${res.originalKB}KB → ${res.compressedKB}KB)`
-      );
-    } finally {
-      setCompressing(false);
-    }
-  }
-
   function handleSaveExpense(e: React.FormEvent) {
     e.preventDefault();
     const numeric = Number(expAmount.replace(/\D/g, "")) || 0;
@@ -184,7 +151,6 @@ export default function KeuanganPage() {
       description: expDescription.trim(),
       amount: numeric,
       paymentMethod: expMethod,
-      receiptPhotoUrl: expPhotoUrl || undefined,
     });
 
     toast.success(
@@ -192,8 +158,6 @@ export default function KeuanganPage() {
     );
     setExpDescription("");
     setExpAmount("");
-    setExpPhotoUrl("");
-    setExpCompressionText("");
     setExpenseModalOpen(false);
   }
 
@@ -211,43 +175,49 @@ export default function KeuanganPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              exportFinanceExcel(filteredTransactions);
-              toast.success("Buku besar kas Excel (.xlsx) berhasil diunduh.");
-            }}
-          >
-            <FileSpreadsheet className="h-4 w-4 text-[#006C49]" />
-            Excel
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              exportFinanceWord(filteredTransactions, summary);
-              toast.success("Buku besar kas Word (.doc) berhasil diunduh.");
-            }}
-          >
-            <FileText className="h-4 w-4 text-[#0284C7]" />
-            Word
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              exportFinancePDF(filteredTransactions, summary);
-              toast.success("Buku besar kas PDF berhasil diunduh.");
-            }}
-          >
-            <FileText className="h-4 w-4 text-[#B91A24]" />
-            PDF
-          </Button>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full md:w-auto">
+          <div className="grid grid-cols-3 sm:flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto px-3"
+              onClick={() => {
+                exportFinanceExcel(filteredTransactions);
+                toast.success("Buku besar kas Excel (.xlsx) berhasil diunduh.");
+              }}
+            >
+              <FileSpreadsheet className="h-4 w-4 text-[#006C49]" />
+              Excel
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto px-3"
+              onClick={() => {
+                exportFinanceWord(filteredTransactions, summary);
+                toast.success("Buku besar kas Word (.doc) berhasil diunduh.");
+              }}
+            >
+              <FileText className="h-4 w-4 text-[#0284C7]" />
+              Word
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full sm:w-auto px-3"
+              onClick={() => {
+                exportFinancePDF(filteredTransactions, summary);
+                toast.success("Buku besar kas PDF berhasil diunduh.");
+              }}
+            >
+              <FileText className="h-4 w-4 text-[#B91A24]" />
+              PDF
+            </Button>
+          </div>
           <Button
             type="button"
             onClick={() => setExpenseModalOpen(true)}
+            className="w-full sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             Catat Pengeluaran
@@ -270,7 +240,7 @@ export default function KeuanganPage() {
             {formatRupiah(summary.income)}
           </p>
           <p className="text-xs text-[#64748B]">
-            Akumulasi penitipan kendaraan, fasilitas MCK, dan sewa perlengkapan
+            Akumulasi penitipan kendaraan, MCK, Cas HP, dan sewa perlengkapan
           </p>
         </Card>
 
@@ -287,7 +257,7 @@ export default function KeuanganPage() {
             {formatRupiah(summary.expense)}
           </p>
           <p className="text-xs text-[#64748B]">
-            Operasional pantai, listrik, kebersihan, BBM & setoran
+            Operasional pantai, listrik, kebersihan, BBM, gaji & setoran
           </p>
         </Card>
 
@@ -334,7 +304,6 @@ export default function KeuanganPage() {
               Buku Besar Kas ({filteredTransactions.length} transaksi)
             </CardTitle>
 
-            {/* Filter Tipe: Semua / Masuk / Keluar */}
             <div className="inline-grid grid-cols-3 gap-1 rounded-md border border-[#E2E8F0] bg-[#F1F5F9] p-1 w-full sm:w-auto">
               {(
                 [
@@ -396,7 +365,7 @@ export default function KeuanganPage() {
                 <TableHead>Keterangan</TableHead>
                 <TableHead>Metode</TableHead>
                 <TableHead className="text-right">Nominal</TableHead>
-                <TableHead>Nota / Petugas</TableHead>
+                <TableHead>Petugas</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -454,27 +423,8 @@ export default function KeuanganPage() {
                       {trx.type === "income" ? "+" : "-"}
                       {formatRupiah(trx.amount)}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-[#475569]">
-                          {trx.staffName}
-                        </span>
-                        {trx.receiptPhotoUrl && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setViewingPhoto({
-                                title: `Nota ${trx.transactionCode}`,
-                                url: trx.receiptPhotoUrl || "",
-                              })
-                            }
-                            className="inline-flex items-center gap-1 rounded-sm bg-[#E7F2FF] px-2 py-1 text-[11px] font-semibold text-[#006398]"
-                          >
-                            <ImageIcon className="h-3 w-3" />
-                            Nota
-                          </button>
-                        )}
-                      </div>
+                    <TableCell className="whitespace-nowrap text-xs text-[#475569]">
+                      {trx.staffName}
                     </TableCell>
                   </TableRow>
                 ))
@@ -484,14 +434,14 @@ export default function KeuanganPage() {
         </CardContent>
       </Card>
 
-      {/* Modal + Catat Pengeluaran */}
+      {/* Modal + Catat Pengeluaran (Tanpa Upload Gambar / Nota) */}
       <Dialog open={expenseModalOpen} onOpenChange={setExpenseModalOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Catat Pengeluaran Operasional</DialogTitle>
             <DialogDescription>
-              Lampirkan foto nota pembelian agar pembukuan kas Pantai Wedi Awu
-              transparan dan rapi.
+              Catat pengeluaran operasional pantai (listrik, kebersihan, BBM,
+              dll) langsung ke buku besar kas.
             </DialogDescription>
           </DialogHeader>
 
@@ -567,66 +517,10 @@ export default function KeuanganPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <Label>Upload Foto Nota (Kompresi Otomatis ~150KB)</Label>
-              <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-center hover:border-[#0284C7]">
-                {expPhotoUrl ? (
-                  <div className="space-y-2">
-                    <img
-                      src={expPhotoUrl}
-                      alt="Pratinjau Nota"
-                      className="mx-auto max-h-36 rounded-md border border-[#E2E8F0] object-contain"
-                    />
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#BEFFDB] px-3 py-1 text-xs font-semibold text-[#006C49] tabular-nums">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      {expCompressionText}
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <Camera className="h-6 w-6 text-[#006398]" />
-                    <span className="text-xs font-semibold text-[#0F172A]">
-                      {compressing
-                        ? "Mengompresi gambar nota..."
-                        : "Pilih atau ambil foto nota pengeluaran"}
-                    </span>
-                  </>
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  onChange={(e) => void handleReceiptUpload(e)}
-                />
-              </label>
-            </div>
-
             <Button type="submit" size="lg" className="w-full">
               Simpan Pengeluaran ke Buku Kas
             </Button>
           </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Modal Pratinjau Foto Nota */}
-      <Dialog
-        open={Boolean(viewingPhoto)}
-        onOpenChange={(open) => {
-          if (!open) setViewingPhoto(null);
-        }}
-      >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{viewingPhoto?.title}</DialogTitle>
-          </DialogHeader>
-          {viewingPhoto?.url && (
-            <img
-              src={viewingPhoto.url}
-              alt={viewingPhoto.title}
-              className="w-full rounded-lg border border-[#E2E8F0] object-contain max-h-[60vh]"
-            />
-          )}
         </DialogContent>
       </Dialog>
     </div>

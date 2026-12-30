@@ -47,6 +47,7 @@ function getCategoryBadgeVariant(
     case "Penitipan":
       return "ocean";
     case "Fasilitas MCK":
+    case "Cas HP":
       return "teal";
     case "Sewa Alat":
     case "Denda Sewa":
@@ -183,9 +184,9 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full md:w-auto">
           <Select value={periodFilter} onValueChange={setPeriodFilter}>
-            <SelectTrigger className="w-[165px] bg-white">
+            <SelectTrigger className="w-full sm:w-[165px] bg-white">
               <SelectValue placeholder="Pilih Periode" />
             </SelectTrigger>
             <SelectContent>
@@ -195,34 +196,36 @@ export default function DashboardPage() {
             </SelectContent>
           </Select>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleExportExcel}
-            className="gap-1.5"
-          >
-            <FileSpreadsheet className="h-4 w-4 text-[#006C49]" />
-            <span>Excel</span>
-          </Button>
+          <div className="grid grid-cols-3 sm:flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleExportExcel}
+              className="gap-1.5 w-full sm:w-auto px-3"
+            >
+              <FileSpreadsheet className="h-4 w-4 text-[#006C49]" />
+              <span>Excel</span>
+            </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleExportWord}
-            className="gap-1.5"
-          >
-            <FileText className="h-4 w-4 text-[#0284C7]" />
-            <span>Word</span>
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleExportWord}
+              className="gap-1.5 w-full sm:w-auto px-3"
+            >
+              <FileText className="h-4 w-4 text-[#0284C7]" />
+              <span>Word</span>
+            </Button>
 
-          <Button
-            type="button"
-            onClick={handleExportPdf}
-            className="gap-1.5"
-          >
-            <FileText className="h-4 w-4" />
-            <span>PDF</span>
-          </Button>
+            <Button
+              type="button"
+              onClick={handleExportPdf}
+              className="gap-1.5 w-full sm:w-auto px-3"
+            >
+              <FileText className="h-4 w-4" />
+              <span>PDF</span>
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -338,7 +341,7 @@ export default function DashboardPage() {
 
       {/* Tabel Transaksi Terbaru */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#E2E8F0]">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[#E2E8F0]">
           <div>
             <CardTitle className="text-base sm:text-lg">
               Transaksi Terbaru
