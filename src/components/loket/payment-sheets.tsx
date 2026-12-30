@@ -197,7 +197,7 @@ export function PaymentSheets({
               </div>
 
               {/* Quick Chips */}
-              <div className="grid grid-cols-4 gap-2 pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                 {[
                   { label: "Uang Pas", value: totalAmount },
                   { label: "Rp 50.000", value: 50000 },

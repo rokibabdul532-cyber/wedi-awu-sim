@@ -304,7 +304,7 @@ export default function KeuanganPage() {
               Buku Besar Kas ({filteredTransactions.length} transaksi)
             </CardTitle>
 
-            <div className="inline-grid grid-cols-3 gap-1 rounded-md border border-[#E2E8F0] bg-[#F1F5F9] p-1 w-full sm:w-auto">
+            <div className="grid grid-cols-3 sm:inline-flex gap-1 rounded-md border border-[#E2E8F0] bg-[#F1F5F9] p-1 w-full sm:w-auto shrink-0">
               {(
                 [
                   { id: "all", label: "Semua" },
@@ -317,7 +317,7 @@ export default function KeuanganPage() {
                   type="button"
                   onClick={() => setTypeFilter(tab.id)}
                   className={cn(
-                    "rounded-sm px-3.5 py-1.5 text-xs font-semibold transition-all",
+                    "rounded-sm px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap",
                     typeFilter === tab.id
                       ? "bg-white text-[#006398] shadow-xs"
                       : "text-[#475569]"

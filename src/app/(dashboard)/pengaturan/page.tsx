@@ -322,7 +322,7 @@ export default function PengaturanPage() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 gap-3.5">
                     <div className="space-y-1.5">
                       <Label htmlFor="mck-kencing">
                         Buang Air Kecil (Rp)

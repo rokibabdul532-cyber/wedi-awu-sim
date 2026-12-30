@@ -818,7 +818,13 @@ export default function KaryawanPage() {
                               <Input
                                 inputMode="numeric"
                                 placeholder="Nominal bayaran Admin..."
-                                value={amountStr}
+                                value={
+                                  numericAmount > 0
+                                    ? numericAmount
+                                        .toString()
+                                        .replace(/\B(?=(\d{3})+(?!\d))/g, ".")
+                                    : ""
+                                }
                                 onChange={(e) =>
                                   setRowDraft(emp.id, {
                                     amount: e.target.value.replace(/\D/g, ""),
@@ -900,16 +906,24 @@ export default function KaryawanPage() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Karyawan</TableHead>
-                          <TableHead>Kehadiran</TableHead>
-                          <TableHead className="min-w-[230px]">
+                          <TableHead className="min-w-[140px]">
+                            Karyawan
+                          </TableHead>
+                          <TableHead className="min-w-[215px]">
+                            Kehadiran
+                          </TableHead>
+                          <TableHead className="min-w-[215px]">
                             Bayaran Ditentukan Admin (Rp)
                           </TableHead>
-                          <TableHead className="min-w-[170px]">
+                          <TableHead className="min-w-[180px]">
                             Catatan (Opsional)
                           </TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Aksi</TableHead>
+                          <TableHead className="min-w-[125px]">
+                            Status
+                          </TableHead>
+                          <TableHead className="text-right min-w-[120px]">
+                            Aksi
+                          </TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -928,17 +942,17 @@ export default function KaryawanPage() {
 
                           return (
                             <TableRow key={emp.id}>
-                              <TableCell className="align-top">
-                                <p className="font-display font-bold text-[#0F172A]">
+                              <TableCell className="align-top pt-4">
+                                <p className="font-display font-bold text-[#0F172A] leading-tight">
                                   {emp.employeeName}
                                 </p>
-                                <p className="text-xs text-[#64748B]">
+                                <p className="text-xs text-[#64748B] mt-0.5">
                                   {emp.position}
                                 </p>
                               </TableCell>
 
                               <TableCell className="align-top whitespace-nowrap">
-                                <div className="inline-grid grid-cols-3 gap-1">
+                                <div className="inline-flex h-10 items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1">
                                   {ATTENDANCE_OPTIONS.map((st) => (
                                     <button
                                       key={st.id}
@@ -950,10 +964,10 @@ export default function KaryawanPage() {
                                         );
                                       }}
                                       className={cn(
-                                        "h-8 px-2.5 rounded-md border text-xs font-semibold transition-all",
+                                        "h-8 shrink-0 whitespace-nowrap rounded-md border px-3 text-xs font-semibold transition-all",
                                         emp.attendanceToday === st.id
                                           ? st.active
-                                          : "border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]"
+                                          : "border-transparent bg-transparent text-[#475569] hover:bg-white hover:text-[#0F172A]"
                                       )}
                                     >
                                       {st.label}
@@ -970,7 +984,16 @@ export default function KaryawanPage() {
                                   <Input
                                     inputMode="numeric"
                                     placeholder="0"
-                                    value={amountStr}
+                                    value={
+                                      numericAmount > 0
+                                        ? numericAmount
+                                            .toString()
+                                            .replace(
+                                              /\B(?=(\d{3})+(?!\d))/g,
+                                              "."
+                                            )
+                                        : ""
+                                    }
                                     onChange={(e) =>
                                       setRowDraft(emp.id, {
                                         amount: e.target.value.replace(
@@ -988,7 +1011,7 @@ export default function KaryawanPage() {
                                   />
                                 </div>
                                 {numericAmount > 0 && (
-                                  <p className="mt-1 text-[11px] font-medium text-[#64748B] tabular-nums">
+                                  <p className="mt-1.5 text-[11px] font-medium text-[#64748B] tabular-nums">
                                     {formatRupiah(numericAmount)}
                                     {dailyRevenueSummary.totalRevenue > 0
                                       ? ` · ${Math.round((numericAmount / dailyRevenueSummary.totalRevenue) * 100)}% dari pendapatan`
@@ -1010,7 +1033,7 @@ export default function KaryawanPage() {
                                 />
                               </TableCell>
 
-                              <TableCell className="align-top whitespace-nowrap">
+                              <TableCell className="align-top pt-4 whitespace-nowrap">
                                 <Badge variant={isPaid ? "emerald" : "amber"}>
                                   <span
                                     className={cn(
@@ -1021,7 +1044,7 @@ export default function KaryawanPage() {
                                   {isPaid ? "Lunas" : "Belum Dibayar"}
                                 </Badge>
                                 {isPaid && existing?.paidAt && (
-                                  <p className="mt-1 text-[11px] text-[#64748B] tabular-nums">
+                                  <p className="mt-1.5 text-[11px] text-[#64748B] tabular-nums">
                                     Pukul {formatTimeShort(existing.paidAt)}
                                   </p>
                                 )}
@@ -1034,6 +1057,7 @@ export default function KaryawanPage() {
                                       type="button"
                                       size="sm"
                                       variant="emerald"
+                                      className="h-10 px-3.5"
                                       onClick={() => handlePayEmployee(emp)}
                                     >
                                       Bayar Lunas
@@ -1044,6 +1068,7 @@ export default function KaryawanPage() {
                                         <Button
                                           type="button"
                                           size="sm"
+                                          className="h-10 px-3.5"
                                           onClick={() => handlePayEmployee(emp)}
                                         >
                                           Simpan Ubah
@@ -1053,6 +1078,7 @@ export default function KaryawanPage() {
                                         type="button"
                                         size="sm"
                                         variant="outline"
+                                        className="h-10 px-3.5"
                                         onClick={() =>
                                           handleCancelEmployeePayment(emp)
                                         }

@@ -294,7 +294,7 @@ export default function PemasukanDesaPage() {
       {/* Bar Filter Periode ala desain pemasukan_desa_bagi_hasil */}
       <Card className="p-3.5 sm:p-4">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1 w-full xl:w-auto">
+          <div className="grid grid-cols-2 sm:inline-flex sm:items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1 w-full sm:w-auto shrink-0">
             {(
               [
                 { id: "harian", label: "Harian" },
@@ -308,7 +308,7 @@ export default function PemasukanDesaPage() {
                 type="button"
                 onClick={() => setPeriodMode(tab.id)}
                 className={cn(
-                  "rounded-md px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold transition-all text-center",
+                  "rounded-md px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all text-center sm:whitespace-nowrap",
                   periodMode === tab.id
                     ? "bg-white text-[#006398] shadow-xs"
                     : "text-[#475569] hover:text-[#0F172A]"
