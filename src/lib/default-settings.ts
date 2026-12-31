@@ -1,15 +1,6 @@
-import type {
-  AppSettings,
-  AppUser,
-  CashTransaction,
-  EmployeePayroll,
-  RentalRecord,
-  RentalService,
-  TicketOrder,
-  VillageDeposit,
-} from "@/types";
+import type { AppSettings } from "@/types";
 
-export const INITIAL_SETTINGS: AppSettings = {
+export const DEFAULT_SETTINGS: AppSettings = {
   tariffs: {
     adultWeekday: 15000,
     adultWeekend: 15000,
@@ -72,35 +63,3 @@ export const INITIAL_SETTINGS: AppSettings = {
     },
   ],
 };
-
-// Akun akses awal siap pakai (Admin & Kasir)
-export const INITIAL_USERS: AppUser[] = [
-  {
-    id: "usr-1",
-    fullName: "Admin Pantai Wedi Awu",
-    username: "admin.wediawu",
-    email: "admin@wediawu.id",
-    role: "admin",
-    shift: "Pengelola Wisata",
-    isActive: true,
-    lastPasswordUpdate: "Akun awal",
-  },
-  {
-    id: "usr-2",
-    fullName: "Kasir Loket Wedi Awu",
-    username: "kasir_sari",
-    email: "loket.pagi@wediawu.id",
-    role: "kasir",
-    shift: "Loket Penitipan & Sewa",
-    isActive: true,
-    lastPasswordUpdate: "Akun awal",
-  },
-];
-
-// Seluruh data operasional dikosongkan agar siap digunakan secara langsung (produksi)
-export const INITIAL_SERVICES: RentalService[] = [];
-export const INITIAL_RENTALS: RentalRecord[] = [];
-export const INITIAL_TICKETS: TicketOrder[] = [];
-export const INITIAL_TRANSACTIONS: CashTransaction[] = [];
-export const INITIAL_EMPLOYEES: EmployeePayroll[] = [];
-export const INITIAL_VILLAGE_DEPOSITS: VillageDeposit[] = [];

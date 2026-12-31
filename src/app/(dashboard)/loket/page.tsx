@@ -264,18 +264,20 @@ export default function LoketPage() {
     setEditingOrderId(undefined);
   }
 
-  function handleQuickMckTap(type: FacilityType) {
-    const recorded = recordFacilityUsage(type);
-    toast.success(
-      `${recorded.label} +1 (${formatRupiah(recorded.unitPrice)}) tercatat`,
-      { duration: 1800 }
-    );
+  async function handleQuickMckTap(type: FacilityType) {
+    const res = await recordFacilityUsage(type);
+    if (res.ok && res.usage) {
+      toast.success(
+        `${res.usage.label} +1 (${formatRupiah(res.usage.unitPrice)}) tersimpan ke Supabase`,
+        { duration: 1800 }
+      );
+    }
   }
 
-  function handleUndoMck(type: FacilityType, label: string) {
-    const undone = undoLastFacilityUsage(type);
-    if (undone) {
-      toast.info(`1 catatan ${label} hari ini dibatalkan.`);
+  async function handleUndoMck(type: FacilityType, label: string) {
+    const res = await undoLastFacilityUsage(type);
+    if (res.ok) {
+      toast.info(`1 catatan ${label} hari ini dibatalkan di Supabase.`);
     }
   }
 
@@ -326,7 +328,7 @@ export default function LoketPage() {
     const resolvedCity =
       originCity === "Lainnya" ? customCity.trim() || "Lainnya" : originCity;
 
-    const { order } = await createTicketOrder({
+    const res = await createTicketOrder({
       adultCount: 0,
       childCount: 0,
       motorCount,
@@ -346,17 +348,21 @@ export default function LoketPage() {
       editingOrderId,
     });
 
+    if (!res.ok || !res.order) {
+      return;
+    }
+
     setPaymentOpen(false);
     resetCounter();
 
     showTicketSavedToast({
-      receiptCode: order.receiptCode,
-      totalFormatted: formatRupiah(order.totalAmount),
+      receiptCode: res.order.receiptCode,
+      totalFormatted: formatRupiah(res.order.totalAmount),
       printed: opts.shouldPrint,
     });
 
     if (opts.shouldPrint) {
-      await printTicketReceipt(order, opts.preferBluetooth);
+      await printTicketReceipt(res.order, opts.preferBluetooth);
     }
   }
 
@@ -482,7 +488,7 @@ export default function LoketPage() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => handleQuickMckTap(item.type)}
+                    onClick={() => void handleQuickMckTap(item.type)}
                     className={cn(
                       "flex-1 h-12 rounded-md font-display text-sm font-bold shadow-xs transition-all active:scale-[0.97] inline-flex items-center justify-center gap-1.5",
                       item.buttonClass
@@ -495,7 +501,7 @@ export default function LoketPage() {
                   <button
                     type="button"
                     disabled={stat.count === 0}
-                    onClick={() => handleUndoMck(item.type, item.label)}
+                    onClick={() => void handleUndoMck(item.type, item.label)}
                     title={`Batalkan 1 catatan terakhir ${item.label}`}
                     aria-label={`Batalkan 1 ${item.label}`}
                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#475569] hover:border-[#EF4444]/40 hover:bg-[#FFEDEB] hover:text-[#B91A24] disabled:opacity-40 transition-colors"

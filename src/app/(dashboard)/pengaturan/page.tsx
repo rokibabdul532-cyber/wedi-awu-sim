@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -60,6 +60,7 @@ export default function PengaturanPage() {
     settings,
     users,
     updateSettings,
+    updateOwnPassword,
     addUserAccount,
     updateUserRole,
     toggleUserActive,
@@ -70,6 +71,10 @@ export default function PengaturanPage() {
   const [selectedBankId, setSelectedBankId] = useState<string>(
     settings.bankAccounts[0]?.id || "bri"
   );
+
+  useEffect(() => {
+    setDraft(settings);
+  }, [settings]);
 
   // Password management forms (sesuai desain pengaturan_qris_pembayaran)
   const [adminCurrentPass, setAdminCurrentPass] = useState("");
@@ -137,24 +142,34 @@ export default function PengaturanPage() {
     toast.success("Gambar QRIS baru siap diterapkan.");
   }
 
-  function handleSaveTariffsAndShare() {
-    updateSettings(draft);
-    toast.success(
-      "Tarif penitipan, fasilitas MCK, dan persentase bagi hasil desa berhasil disimpan!"
-    );
+  async function handleSaveTariffsAndShare() {
+    const res = await updateSettings(draft);
+    if (res.ok) {
+      toast.success(
+        "Tarif penitipan, fasilitas MCK, Cas HP, dan persentase bagi hasil desa berhasil disimpan ke Supabase!"
+      );
+    }
   }
 
-  function handleSaveQris() {
-    updateSettings(draft);
-    toast.success("Pengaturan QRIS berhasil diterapkan ke seluruh loket.");
+  async function handleSaveQris() {
+    const res = await updateSettings(draft);
+    if (res.ok) {
+      toast.success(
+        "Pengaturan QRIS berhasil disimpan ke Supabase dan diterapkan ke seluruh loket."
+      );
+    }
   }
 
-  function handleSaveBank() {
-    updateSettings(draft);
-    toast.success(`Rekening ${activeBank.bankName} berhasil disimpan.`);
+  async function handleSaveBank() {
+    const res = await updateSettings(draft);
+    if (res.ok) {
+      toast.success(
+        `Rekening ${activeBank.bankName} berhasil disimpan ke Supabase.`
+      );
+    }
   }
 
-  function handleSaveAdminPass(e: React.FormEvent) {
+  async function handleSaveAdminPass(e: React.FormEvent) {
     e.preventDefault();
     if (adminNewPass.length < 8) {
       toast.error("Kata sandi admin minimal 8 karakter.");
@@ -164,10 +179,13 @@ export default function PengaturanPage() {
       toast.error("Konfirmasi kata sandi tidak cocok.");
       return;
     }
+    const res = await updateOwnPassword(adminNewPass);
+    if (!res.ok) return;
+
     setAdminCurrentPass("");
     setAdminNewPass("");
     setAdminConfirmPass("");
-    toast.success("Kata sandi Admin berhasil diperbarui.");
+    toast.success("Kata sandi Admin berhasil diperbarui di Supabase Auth.");
   }
 
   function handleSaveCashierPass(e: React.FormEvent) {
@@ -182,16 +200,18 @@ export default function PengaturanPage() {
     }
     setCashierNewPass("");
     setCashierConfirmPass("");
-    toast.success("Kata sandi akun petugas berhasil diperbarui.");
+    toast.info(
+      "Demi keamanan Supabase Auth, ubah kata sandi petugas lain melalui Dashboard Supabase -> Authentication -> Users."
+    );
   }
 
-  function handleAddUser(e: React.FormEvent) {
+  async function handleAddUser(e: React.FormEvent) {
     e.preventDefault();
     if (!newUserName.trim() || !newUserEmail.trim()) {
       toast.error("Nama lengkap dan email wajib diisi.");
       return;
     }
-    addUserAccount({
+    const res = await addUserAccount({
       fullName: newUserName.trim(),
       email: newUserEmail.trim(),
       username:
@@ -200,7 +220,11 @@ export default function PengaturanPage() {
       shift: newUserShift.trim() || "Operasional",
       isActive: true,
     });
-    toast.success(`Akun ${newUserName.trim()} berhasil ditambahkan.`);
+    if (!res.ok) return;
+
+    toast.success(
+      `Profil akun ${newUserName.trim()} tersimpan di Supabase. Pastikan email juga terdaftar di Supabase Authentication agar dapat login.`
+    );
     setNewUserName("");
     setNewUserEmail("");
     setNewUserUsername("");
@@ -882,11 +906,16 @@ export default function PengaturanPage() {
                       <TableCell className="min-w-[190px]">
                         <Select
                           value={u.role}
-                          onValueChange={(v) => {
-                            updateUserRole(u.id, v as UserRole);
-                            toast.success(
-                              `Role ${u.fullName} diubah menjadi ${ROLE_LABELS[v as UserRole]}.`
+                          onValueChange={async (v) => {
+                            const res = await updateUserRole(
+                              u.id,
+                              v as UserRole
                             );
+                            if (res.ok) {
+                              toast.success(
+                                `Role ${u.fullName} diubah menjadi ${ROLE_LABELS[v as UserRole]} di Supabase.`
+                              );
+                            }
                           }}
                         >
                           <SelectTrigger className="h-9 text-xs">
@@ -920,11 +949,13 @@ export default function PengaturanPage() {
                                 ? "Akun yang sedang login tidak dapat dinonaktifkan"
                                 : undefined
                             }
-                            onClick={() => {
-                              toggleUserActive(u.id);
-                              toast.success(
-                                `Status akun ${u.fullName} diperbarui.`
-                              );
+                            onClick={async () => {
+                              const res = await toggleUserActive(u.id);
+                              if (res.ok) {
+                                toast.success(
+                                  `Status akun ${u.fullName} diperbarui di Supabase.`
+                                );
+                              }
                             }}
                           >
                             {u.isActive ? "Nonaktifkan" : "Aktifkan"}
@@ -1201,12 +1232,12 @@ export default function PengaturanPage() {
             <Button
               type="button"
               variant="destructive"
-              onClick={() => {
+              onClick={async () => {
                 if (!deletingUser) return;
-                const res = deleteUserAccount(deletingUser.id);
+                const res = await deleteUserAccount(deletingUser.id);
                 if (res.ok) {
                   toast.success(
-                    `Akun pekerja ${deletingUser.fullName} berhasil dihapus.`
+                    `Akun pekerja ${deletingUser.fullName} berhasil dihapus dari Supabase.`
                   );
                   setDeletingUser(null);
                 } else if (res.error) {

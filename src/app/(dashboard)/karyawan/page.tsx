@@ -354,7 +354,7 @@ export default function KaryawanPage() {
     );
   }
 
-  function handlePayEmployee(emp: EmployeePayroll) {
+  async function handlePayEmployee(emp: EmployeePayroll) {
     const rawAmount = getAmountDraft(emp.id);
     const amount = Number(rawAmount.replace(/\D/g, "")) || 0;
     if (amount <= 0) {
@@ -368,7 +368,7 @@ export default function KaryawanPage() {
     const existing = paymentsOnDateMap.get(emp.id);
     const wasPaid = existing?.status === "paid";
 
-    saveDailyWagePayment({
+    const res = await saveDailyWagePayment({
       date: selectedDate,
       employeeId: emp.id,
       amount,
@@ -376,20 +376,22 @@ export default function KaryawanPage() {
       status: "paid",
       notes: notes || undefined,
     });
+    if (!res.ok) return;
+
     clearRowDraft(emp.id);
 
     toast.success(
       wasPaid
-        ? `Bayaran ${emp.employeeName} diperbarui menjadi ${formatRupiah(amount)} (sinkron ke Buku Kas).`
-        : `Bayaran ${emp.employeeName} sebesar ${formatRupiah(amount)} dicatat Lunas & masuk Buku Kas.`
+        ? `Bayaran ${emp.employeeName} diperbarui menjadi ${formatRupiah(amount)} (tersimpan di Supabase).`
+        : `Bayaran ${emp.employeeName} sebesar ${formatRupiah(amount)} dicatat Lunas & tersimpan di Supabase.`
     );
   }
 
-  function handleCancelEmployeePayment(emp: EmployeePayroll) {
+  async function handleCancelEmployeePayment(emp: EmployeePayroll) {
     const existing = paymentsOnDateMap.get(emp.id);
     if (!existing) return;
 
-    saveDailyWagePayment({
+    const res = await saveDailyWagePayment({
       date: selectedDate,
       employeeId: emp.id,
       amount: existing.amount,
@@ -397,15 +399,18 @@ export default function KaryawanPage() {
       status: "unpaid",
       notes: existing.notes,
     });
+    if (!res.ok) return;
+
     clearRowDraft(emp.id);
     toast.success(
-      `Status bayaran ${emp.employeeName} dibatalkan (pengeluaran kas terkait dihapus).`
+      `Status bayaran ${emp.employeeName} dibatalkan (pengeluaran kas terkait dihapus di Supabase).`
     );
   }
 
-  function handlePayAllFilled() {
+  async function handlePayAllFilled() {
     let paidNow = 0;
     let totalAmount = 0;
+    let attempted = 0;
 
     for (const emp of employees) {
       const existing = paymentsOnDateMap.get(emp.id);
@@ -413,8 +418,9 @@ export default function KaryawanPage() {
       const amount = Number(getAmountDraft(emp.id).replace(/\D/g, "")) || 0;
       if (amount <= 0) continue;
 
+      attempted += 1;
       const notes = getNotesDraft(emp.id).trim();
-      saveDailyWagePayment({
+      const res = await saveDailyWagePayment({
         date: selectedDate,
         employeeId: emp.id,
         amount,
@@ -422,37 +428,45 @@ export default function KaryawanPage() {
         status: "paid",
         notes: notes || undefined,
       });
+      if (!res.ok) return;
+
       clearRowDraft(emp.id);
       paidNow += 1;
       totalAmount += amount;
     }
 
-    if (paidNow === 0) {
+    if (attempted === 0) {
       toast.error(
         "Belum ada karyawan berstatus belum dibayar yang diisi nominalnya."
       );
       return;
     }
 
-    toast.success(
-      `${paidNow} karyawan berhasil dibayar lunas (Total ${formatRupiah(totalAmount)} tercatat di Buku Kas).`
-    );
+    if (paidNow > 0) {
+      toast.success(
+        `${paidNow} karyawan berhasil dibayar lunas (Total ${formatRupiah(totalAmount)} tersimpan di Supabase).`
+      );
+    }
   }
 
-  function markAllPresent() {
+  async function markAllPresent() {
     if (employees.length === 0) return;
-    employees.forEach((emp) => updateAttendance(emp.id, "hadir"));
-    toast.success("Seluruh karyawan ditandai Hadir.");
+    const results = await Promise.all(
+      employees.map((emp) => updateAttendance(emp.id, "hadir"))
+    );
+    if (results.every((r) => r.ok)) {
+      toast.success("Seluruh karyawan ditandai Hadir di Supabase.");
+    }
   }
 
-  function handleAddEmployee(e: React.FormEvent) {
+  async function handleAddEmployee(e: React.FormEvent) {
     e.preventDefault();
     if (!newName.trim() || !newPosition.trim()) {
       toast.error("Mohon lengkapi nama lengkap dan jabatan karyawan.");
       return;
     }
 
-    addEmployee({
+    const res = await addEmployee({
       employeeName: newName.trim(),
       position: newPosition.trim(),
       phone: newPhone.trim() || "-",
@@ -465,7 +479,11 @@ export default function KaryawanPage() {
       periodMonth: currentMonthLabel,
     });
 
-    toast.success(`Karyawan ${newName.trim()} berhasil ditambahkan.`);
+    if (!res.ok) return;
+
+    toast.success(
+      `Karyawan ${newName.trim()} berhasil ditambahkan ke Supabase.`
+    );
     setNewName("");
     setNewPosition("");
     setNewPhone("");
@@ -792,11 +810,16 @@ export default function KaryawanPage() {
                               <button
                                 key={st.id}
                                 type="button"
-                                onClick={() => {
-                                  updateAttendance(emp.id, st.id);
-                                  toast.success(
-                                    `Kehadiran ${emp.employeeName}: ${st.label}`
+                                onClick={async () => {
+                                  const res = await updateAttendance(
+                                    emp.id,
+                                    st.id
                                   );
+                                  if (res.ok) {
+                                    toast.success(
+                                      `Kehadiran ${emp.employeeName}: ${st.label}`
+                                    );
+                                  }
                                 }}
                                 className={cn(
                                   "h-9 rounded-md border text-xs font-semibold transition-all",
@@ -957,11 +980,16 @@ export default function KaryawanPage() {
                                     <button
                                       key={st.id}
                                       type="button"
-                                      onClick={() => {
-                                        updateAttendance(emp.id, st.id);
-                                        toast.success(
-                                          `Kehadiran ${emp.employeeName}: ${st.label}`
+                                      onClick={async () => {
+                                        const res = await updateAttendance(
+                                          emp.id,
+                                          st.id
                                         );
+                                        if (res.ok) {
+                                          toast.success(
+                                            `Kehadiran ${emp.employeeName}: ${st.label}`
+                                          );
+                                        }
                                       }}
                                       className={cn(
                                         "h-8 shrink-0 whitespace-nowrap rounded-md border px-3 text-xs font-semibold transition-all",
@@ -1424,13 +1452,15 @@ export default function KaryawanPage() {
             <Button
               type="button"
               variant="destructive"
-              onClick={() => {
+              onClick={async () => {
                 if (deletingEmployee) {
-                  deleteEmployee(deletingEmployee.id);
-                  toast.success(
-                    `Data karyawan ${deletingEmployee.employeeName} berhasil dihapus.`
-                  );
-                  setDeletingEmployee(null);
+                  const res = await deleteEmployee(deletingEmployee.id);
+                  if (res.ok) {
+                    toast.success(
+                      `Data karyawan ${deletingEmployee.employeeName} berhasil dihapus dari Supabase.`
+                    );
+                    setDeletingEmployee(null);
+                  }
                 }
               }}
             >
@@ -1475,13 +1505,15 @@ export default function KaryawanPage() {
             <Button
               type="button"
               variant="destructive"
-              onClick={() => {
+              onClick={async () => {
                 if (deletingPayment) {
-                  deleteDailyWagePayment(deletingPayment.id);
-                  toast.success(
-                    `Catatan bayaran ${deletingPayment.employeeName} dihapus.`
-                  );
-                  setDeletingPayment(null);
+                  const res = await deleteDailyWagePayment(deletingPayment.id);
+                  if (res.ok) {
+                    toast.success(
+                      `Catatan bayaran ${deletingPayment.employeeName} dihapus dari Supabase.`
+                    );
+                    setDeletingPayment(null);
+                  }
                 }
               }}
             >

@@ -33,7 +33,7 @@ interface ReturnRentalModalProps {
     ktpReturned: boolean;
     shouldPrint: boolean;
     preferBluetooth: boolean;
-  }) => void;
+  }) => Promise<boolean> | boolean;
 }
 
 export function ReturnRentalModal({
@@ -47,6 +47,7 @@ export function ReturnRentalModal({
   const [cashPenaltyText, setCashPenaltyText] = useState<string>("");
   const [ktpReturned, setKtpReturned] = useState<boolean>(false);
   const [preferBluetooth, setPreferBluetooth] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
     if (open && rental) {
@@ -86,19 +87,26 @@ export function ReturnRentalModal({
     if (next === "hilang" && extraFee === 0) setExtraFeeText("250000");
   }
 
-  function handleConfirm(shouldPrint: boolean) {
-    if (!rental || !ktpReturned) return;
-    onCompleteReturn({
-      rentalId: rental.id,
-      condition,
-      lateFee: autoLateFee,
-      extraFee,
-      overdueMinutes: Math.max(0, overdueMinutes),
-      ktpReturned,
-      shouldPrint: totalPenalty > 0 && shouldPrint,
-      preferBluetooth,
-    });
-    onOpenChange(false);
+  async function handleConfirm(shouldPrint: boolean) {
+    if (!rental || !ktpReturned || submitting) return;
+    setSubmitting(true);
+    try {
+      const ok = await onCompleteReturn({
+        rentalId: rental.id,
+        condition,
+        lateFee: autoLateFee,
+        extraFee,
+        overdueMinutes: Math.max(0, overdueMinutes),
+        ktpReturned,
+        shouldPrint: totalPenalty > 0 && shouldPrint,
+        preferBluetooth,
+      });
+      if (ok) {
+        onOpenChange(false);
+      }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (

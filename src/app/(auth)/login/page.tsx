@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { currentUser, authReady, loginWithCredentials } = useApp();
+  const { currentUser, authReady, supabaseConnected, loginWithCredentials } =
+    useApp();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -127,6 +128,17 @@ export default function LoginPage() {
             </p>
           </div>
 
+          {!supabaseConnected && (
+            <div className="mb-5 flex items-start gap-2.5 rounded-md border border-[#EF4444]/30 bg-[#FFEDEB] p-3 text-xs text-[#B91A24]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                Konfigurasi Supabase belum ditemukan. Pastikan environment
+                variable <strong>NEXT_PUBLIC_SUPABASE_URL</strong> dan{" "}
+                <strong>NEXT_PUBLIC_SUPABASE_ANON_KEY</strong> sudah diisi.
+              </span>
+            </div>
+          )}
+
           {errorMsg && (
             <div className="mb-5 flex items-start gap-2.5 rounded-md border border-[#EF4444]/30 bg-[#FFEDEB] p-3 text-xs text-[#B91A24]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -136,12 +148,12 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="identifier">Username / Email</Label>
+              <Label htmlFor="identifier">Email / Username</Label>
               <Input
                 id="identifier"
                 type="text"
                 autoComplete="username"
-                placeholder="Contoh: loket.pagi@wediawu.id"
+                placeholder="Contoh: admin@wediawu.id"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
               />

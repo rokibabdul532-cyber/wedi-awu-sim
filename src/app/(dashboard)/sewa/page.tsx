@@ -829,9 +829,9 @@ export default function SewaPage() {
         onUpdateQuantity={updateCartQuantity}
         onUpdateDuration={updateCartDuration}
         onRemoveItem={removeCartItem}
-        onSubmit={(payload) => {
+        onSubmit={async (payload) => {
           const snapshotEntries = cartEntries;
-          const res = createBulkRental(payload);
+          const res = await createBulkRental(payload);
           if (res.ok) {
             clearCart();
             const receiptItems = snapshotEntries.map((entry) => {
@@ -861,7 +861,7 @@ export default function SewaPage() {
             );
 
             toast.success(
-              `Sewa ${res.bookingCode} (${res.records.length} unit alat) berhasil dicatat${
+              `Sewa ${res.bookingCode} (${res.records.length} unit alat) berhasil disimpan ke Supabase${
                 payload.shouldPrint ? " • Struk sedang dicetak" : ""
               }.`
             );
@@ -872,7 +872,7 @@ export default function SewaPage() {
                   bookingCode: res.bookingCode || "SW-0000",
                   customerName: payload.customerName,
                   customerPhone: payload.customerPhone,
-                  officerName: currentUser?.fullName || "Sari Wulandari",
+                  officerName: currentUser?.fullName || "Kasir Loket",
                   paymentMethod: payload.paymentMethod,
                   totalAmount: grandTotal,
                   cashReceived: payload.cashReceived,
@@ -885,9 +885,9 @@ export default function SewaPage() {
               );
             }
             setActiveTab("disewa");
-          } else if (res.error) {
-            toast.error(res.error);
+            return true;
           }
+          return false;
         }}
       />
 
@@ -898,14 +898,16 @@ export default function SewaPage() {
         onOpenChange={(open) => {
           if (!open) setReturningRental(null);
         }}
-        onCompleteReturn={(payload) => {
+        onCompleteReturn={async (payload) => {
           const returnedTarget = returningRental;
-          returnRental(payload);
+          const res = await returnRental(payload);
+          if (!res.ok) return false;
+
           const totalPenalty = payload.lateFee + payload.extraFee;
 
           if (totalPenalty > 0 && payload.shouldPrint && returnedTarget) {
             toast.success(
-              `Pengembalian selesai (Denda ${formatRupiah(totalPenalty)}) • Struk denda sedang dicetak.`
+              `Pengembalian selesai & tersimpan (Denda ${formatRupiah(totalPenalty)}) • Struk denda sedang dicetak.`
             );
             void printRentalPenaltyReceipt(
               {
@@ -913,7 +915,7 @@ export default function SewaPage() {
                 serviceName: returnedTarget.serviceName,
                 unitCode: returnedTarget.unitCode,
                 customerName: returnedTarget.customerName,
-                officerName: currentUser?.fullName || "Sari Wulandari",
+                officerName: currentUser?.fullName || "Kasir Loket",
                 startTime: returnedTarget.startTime,
                 dueTime: returnedTarget.dueTime,
                 returnedAt: new Date().toISOString(),
@@ -928,10 +930,11 @@ export default function SewaPage() {
           } else {
             toast.success(
               totalPenalty > 0
-                ? `Alat diterima kembali (Denda ${formatRupiah(totalPenalty)}) dan jaminan KTP/SIM dikembalikan.`
-                : "Alat berhasil diterima kembali dan jaminan KTP/SIM telah dikembalikan."
+                ? `Alat diterima kembali (Denda ${formatRupiah(totalPenalty)}) & tersimpan ke Supabase.`
+                : "Alat berhasil diterima kembali dan tersimpan ke Supabase."
             );
           }
+          return true;
         }}
       />
 

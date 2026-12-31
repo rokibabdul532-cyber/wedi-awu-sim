@@ -52,7 +52,7 @@ interface NewRentalModalProps {
     notes?: string;
     shouldPrint: boolean;
     preferBluetooth: boolean;
-  }) => void;
+  }) => Promise<boolean> | boolean;
 }
 
 export function NewRentalModal({
@@ -71,6 +71,7 @@ export function NewRentalModal({
   const [notes, setNotes] = useState("");
   const [ktpHandedOver, setKtpHandedOver] = useState(false);
   const [preferBluetooth, setPreferBluetooth] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const totalUnits = entries.reduce((sum, e) => sum + e.quantity, 0);
   const grandTotal = entries.reduce(
@@ -86,7 +87,8 @@ export function NewRentalModal({
   const isCashShort =
     paymentMethod === "cash" && hasTypedCash && numericCash < grandTotal;
 
-  function submitWithPrintOption(shouldPrint: boolean) {
+  async function submitWithPrintOption(shouldPrint: boolean) {
+    if (submitting) return;
     if (entries.length === 0) {
       toast.error("Pilih minimal 1 alat untuk disewa.");
       return;
@@ -106,34 +108,41 @@ export function NewRentalModal({
       return;
     }
 
-    onSubmit({
-      items: entries.map((entry) => ({
-        serviceId: entry.service.id,
-        quantity: entry.quantity,
-        durationValue: entry.durationValue,
-      })),
-      customerName: customerName.trim(),
-      customerPhone: customerPhone.trim(),
-      paymentMethod,
-      cashReceived: paymentMethod === "cash" ? numericCash : grandTotal,
-      changeAmount: paymentMethod === "cash" ? Math.max(0, cashChange) : 0,
-      notes: notes.trim() || undefined,
-      shouldPrint,
-      preferBluetooth,
-    });
+    setSubmitting(true);
+    try {
+      const ok = await onSubmit({
+        items: entries.map((entry) => ({
+          serviceId: entry.service.id,
+          quantity: entry.quantity,
+          durationValue: entry.durationValue,
+        })),
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        paymentMethod,
+        cashReceived: paymentMethod === "cash" ? numericCash : grandTotal,
+        changeAmount: paymentMethod === "cash" ? Math.max(0, cashChange) : 0,
+        notes: notes.trim() || undefined,
+        shouldPrint,
+        preferBluetooth,
+      });
 
-    setCustomerName("");
-    setCustomerPhone("");
-    setPaymentMethod("cash");
-    setCashInput("");
-    setNotes("");
-    setKtpHandedOver(false);
-    onOpenChange(false);
+      if (!ok) return;
+
+      setCustomerName("");
+      setCustomerPhone("");
+      setPaymentMethod("cash");
+      setCashInput("");
+      setNotes("");
+      setKtpHandedOver(false);
+      onOpenChange(false);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault();
-    submitWithPrintOption(true);
+    void submitWithPrintOption(true);
   }
 
   return (

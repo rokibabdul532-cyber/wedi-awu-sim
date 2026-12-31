@@ -4,12 +4,14 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   Globe,
   Landmark,
   LayoutGrid,
   LifeBuoy,
   LogOut,
   Menu,
+  RefreshCw,
   Settings,
   ShieldCheck,
   Ticket,
@@ -17,6 +19,7 @@ import {
   Users,
   Wallet,
   Waves,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/context/app-context";
@@ -84,8 +87,17 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { currentUser, authReady, supabaseConnected, rentals, logout } =
-    useApp();
+  const {
+    currentUser,
+    authReady,
+    supabaseConnected,
+    dataLoading,
+    dbError,
+    clearDbError,
+    refreshData,
+    rentals,
+    logout,
+  } = useApp();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const lastDeniedRef = useRef<string>("");
@@ -236,9 +248,14 @@ export default function DashboardLayout({
               {ROLE_LABELS[currentUser.role]}
             </span>
 
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B]">
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 text-[11px] font-medium",
+                supabaseConnected ? "text-[#006C49]" : "text-[#B91A24]"
+              )}
+            >
               <Globe className="h-3 w-3" />
-              {supabaseConnected ? "Supabase" : "Online"}
+              {supabaseConnected ? "Supabase" : "Offline"}
             </span>
           </div>
 
@@ -377,7 +394,51 @@ export default function DashboardLayout({
 
       {/* Konten Utama Lebar Penuh Desktop */}
       <main className="flex-1 lg:pl-[260px] min-w-0">
-        <div className="w-full max-w-[1600px] mx-auto px-4 py-6 sm:px-6 lg:px-8 pb-10">
+        <div className="w-full max-w-[1600px] mx-auto px-4 py-6 sm:px-6 lg:px-8 pb-10 space-y-4">
+          {(!supabaseConnected || dbError) && (
+            <div
+              role="alert"
+              className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 rounded-xl border border-[#EF4444]/40 bg-[#FFEDEB] p-4 text-xs sm:text-sm text-[#7F1D1D] shadow-xs"
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B91A24]" />
+                <div className="space-y-1 min-w-0">
+                  <p className="font-display font-bold text-[#991B1B]">
+                    Gangguan Koneksi / Simpan Database Supabase
+                  </p>
+                  <p className="leading-relaxed break-words">
+                    {dbError ||
+                      "Konfigurasi Supabase belum terpasang. Pastikan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY sudah diisi."}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0 self-end sm:self-start">
+                {supabaseConnected && (
+                  <button
+                    type="button"
+                    disabled={dataLoading}
+                    onClick={() => void refreshData()}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-[#EF4444]/40 bg-white px-3 py-1.5 text-xs font-semibold text-[#991B1B] hover:bg-[#FFF5F5] disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={cn("h-3.5 w-3.5", dataLoading && "animate-spin")}
+                    />
+                    Muat Ulang
+                  </button>
+                )}
+                {dbError && (
+                  <button
+                    type="button"
+                    onClick={clearDbError}
+                    aria-label="Tutup peringatan"
+                    className="rounded-md p-1.5 text-[#991B1B] hover:bg-white/60"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           {children}
         </div>
       </main>

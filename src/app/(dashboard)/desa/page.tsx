@@ -177,11 +177,15 @@ export default function PemasukanDesaPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     const res = await compressImage(file, 150);
-    attachDepositReceipt(depositId, res.dataUrl);
-    toast.success("Bukti kuitansi tersimpan dan status setoran diperbarui Lunas.");
+    const saved = await attachDepositReceipt(depositId, res.dataUrl);
+    if (saved.ok) {
+      toast.success(
+        "Bukti kuitansi tersimpan di Supabase dan status setoran diperbarui Lunas."
+      );
+    }
   }
 
-  function handleSaveDeposit(e: React.FormEvent) {
+  async function handleSaveDeposit(e: React.FormEvent) {
     e.preventDefault();
     const numeric = Number(formAmount.replace(/\D/g, "")) || 0;
     if (!formPeriod.trim() || !formRecipient.trim() || numeric <= 0) {
@@ -189,9 +193,9 @@ export default function PemasukanDesaPage() {
       return;
     }
 
-    addVillageDeposit({
+    const res = await addVillageDeposit({
       periodLabel: formPeriod.trim(),
-      depositDate: formDate.trim() || "24 Des 2026",
+      depositDate: formDate.trim() || todayIso,
       amount: numeric,
       recipientName: formRecipient.trim(),
       recipientRole: formRole.trim() || "Bendahara Desa",
@@ -199,8 +203,10 @@ export default function PemasukanDesaPage() {
       status: formStatus,
     });
 
+    if (!res.ok) return;
+
     toast.success(
-      `Setoran desa periode ${formPeriod} (${formatRupiah(numeric)}) berhasil dicatat.`
+      `Setoran desa periode ${formPeriod} (${formatRupiah(numeric)}) berhasil disimpan ke Supabase.`
     );
     setDepositModalOpen(false);
   }

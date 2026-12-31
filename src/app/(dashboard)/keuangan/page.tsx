@@ -138,7 +138,7 @@ export default function KeuanganPage() {
     });
   }, [transactions, typeFilter, categoryFilter, searchQuery]);
 
-  function handleSaveExpense(e: React.FormEvent) {
+  async function handleSaveExpense(e: React.FormEvent) {
     e.preventDefault();
     const numeric = Number(expAmount.replace(/\D/g, "")) || 0;
     if (!expDescription.trim() || numeric <= 0) {
@@ -146,15 +146,17 @@ export default function KeuanganPage() {
       return;
     }
 
-    addExpense({
+    const res = await addExpense({
       category: expCategory,
       description: expDescription.trim(),
       amount: numeric,
       paymentMethod: expMethod,
     });
 
+    if (!res.ok) return;
+
     toast.success(
-      `Pengeluaran ${expCategory} sebesar ${formatRupiah(numeric)} berhasil dicatat.`
+      `Pengeluaran ${expCategory} sebesar ${formatRupiah(numeric)} berhasil disimpan ke Supabase.`
     );
     setExpDescription("");
     setExpAmount("");
